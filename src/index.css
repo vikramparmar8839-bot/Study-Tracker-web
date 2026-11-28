@@ -1753,6 +1753,37 @@ body {
 
 .weekchart-col.future { opacity: .45; }
 
+/* columns are <button>s so they can be clicked: reset button styling
+   (width:100% keeps the same size the old <div> had) */
+.weekchart .weekchart-col {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.weekchart .weekchart-col.future { cursor: default; }
+
+.weekchart .weekchart-col:focus-visible .weekchart-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* clicked day */
+.weekchart .weekchart-col.selected .weekchart-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.weekchart .weekchart-col.selected .weekchart-day {
+  color: var(--text);
+  font-weight: 700;
+}
+
 /* dashed line marking the daily goal across the bars */
 .weekchart-goal {
   position: absolute;

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import PomodoroTimer from "../PomodoroTimer";
 import TodoCard from "../components/TodoCard";
 import DashboardGroupCard from "./DashboardGroupCard";
@@ -24,6 +25,8 @@ export default function Dashboard({
 }) {
   const goal = Math.max(1, Number(settings.dailyStudyGoal) || 180);
   const goalProgress = Math.min(100, (todayStudyMinutes / goal) * 100);
+  const [selectedDayKey, setSelectedDayKey] = useState(null);
+  const selectedDay = weeklyChart.days.find((d) => d.key === selectedDayKey);
   const greeting =
     new Date().getHours() < 12
       ? "Good morning"
@@ -99,15 +102,8 @@ export default function Dashboard({
 
             <div
               className="weekchart"
-              role="img"
-              aria-label={`Study time this week: ${weeklyChart.days
-                .map(
-                  (day) =>
-                    `${day.label} ${
-                      day.minutes ? formatStudyTime(day.minutes) : "none"
-                    }`
-                )
-                .join(", ")}`}
+              role="group"
+              aria-label="Study time this week"
             >
               <div
                 className="weekchart-goal"
@@ -119,10 +115,20 @@ export default function Dashboard({
                 aria-hidden="true"
               />
               {weeklyChart.days.map((day) => (
-                <div
+                <button
+                  type="button"
                   key={day.key}
                   className={`weekchart-col ${day.isToday ? "today" : ""} ${
                     day.isFuture ? "future" : ""
+                  } ${selectedDayKey === day.key ? "selected" : ""}`}
+                  onClick={() =>
+                    setSelectedDayKey(
+                      selectedDayKey === day.key ? null : day.key
+                    )
+                  }
+                  aria-pressed={selectedDayKey === day.key}
+                  aria-label={`${day.fullLabel}: ${
+                    day.minutes ? formatStudyTime(day.minutes) : "No study"
                   }`}
                   title={`${day.fullLabel}: ${
                     day.minutes ? formatStudyTime(day.minutes) : "No study"
@@ -135,14 +141,21 @@ export default function Dashboard({
                     />
                   </div>
                   <span className="weekchart-day">{day.label}</span>
-                </div>
+                </button>
               ))}
             </div>
 
             <div className="weekchart-footer">
               <span className="mini-sub">
-                {weeklyChart.activeDays} active{" "}
-                {weeklyChart.activeDays === 1 ? "day" : "days"} this week
+                {selectedDay
+                  ? `${selectedDay.fullLabel}: ${
+                      selectedDay.minutes
+                        ? formatStudyTime(selectedDay.minutes)
+                        : "No study"
+                    }`
+                  : `${weeklyChart.activeDays} active ${
+                      weeklyChart.activeDays === 1 ? "day" : "days"
+                    } this week`}
               </span>
               <span className="weekchart-key">
                 <i aria-hidden="true" /> Daily goal
