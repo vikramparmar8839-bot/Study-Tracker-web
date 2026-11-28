@@ -25,7 +25,10 @@ export default function Dashboard({
 }) {
   const goal = Math.max(1, Number(settings.dailyStudyGoal) || 180);
   const goalProgress = Math.min(100, (todayStudyMinutes / goal) * 100);
-  const [selectedDayKey, setSelectedDayKey] = useState(null);
+  // starts on today so the study time is visible straight away
+  const [selectedDayKey, setSelectedDayKey] = useState(
+    () => weeklyChart.days.find((d) => d.isToday)?.key ?? null
+  );
   const selectedDay = weeklyChart.days.find((d) => d.key === selectedDayKey);
   const greeting =
     new Date().getHours() < 12
@@ -121,11 +124,7 @@ export default function Dashboard({
                   className={`weekchart-col ${day.isToday ? "today" : ""} ${
                     day.isFuture ? "future" : ""
                   } ${selectedDayKey === day.key ? "selected" : ""}`}
-                  onClick={() =>
-                    setSelectedDayKey(
-                      selectedDayKey === day.key ? null : day.key
-                    )
-                  }
+                  onClick={() => setSelectedDayKey(day.key)}
                   aria-pressed={selectedDayKey === day.key}
                   aria-label={`${day.fullLabel}: ${
                     day.minutes ? formatStudyTime(day.minutes) : "No study"
@@ -139,6 +138,16 @@ export default function Dashboard({
                       className={`weekchart-bar level-${day.level}`}
                       style={{ height: `${day.height}%` }}
                     />
+                    {selectedDayKey === day.key && !day.isFuture && (
+                      <span
+                        className="weekchart-value"
+                        style={{
+                          bottom: `min(calc(${day.height}% + 4px), calc(100% - 22px))`,
+                        }}
+                      >
+                        {day.minutes ? formatStudyTime(day.minutes) : "0m"}
+                      </span>
+                    )}
                   </div>
                   <span className="weekchart-day">{day.label}</span>
                 </button>
@@ -146,17 +155,23 @@ export default function Dashboard({
             </div>
 
             <div className="weekchart-footer">
-              <span className="mini-sub">
-                {selectedDay
-                  ? `${selectedDay.fullLabel}: ${
-                      selectedDay.minutes
-                        ? formatStudyTime(selectedDay.minutes)
-                        : "No study"
-                    }`
-                  : `${weeklyChart.activeDays} active ${
-                      weeklyChart.activeDays === 1 ? "day" : "days"
-                    } this week`}
-              </span>
+              {selectedDay ? (
+                <span className="weekchart-readout" aria-live="polite">
+                  <strong>
+                    {selectedDay.isFuture
+                      ? "Not yet"
+                      : selectedDay.minutes
+                      ? formatStudyTime(selectedDay.minutes)
+                      : "No study"}
+                  </strong>
+                  <span>{selectedDay.fullLabel}</span>
+                </span>
+              ) : (
+                <span className="mini-sub">
+                  {weeklyChart.activeDays} active{" "}
+                  {weeklyChart.activeDays === 1 ? "day" : "days"} this week
+                </span>
+              )}
               <span className="weekchart-key">
                 <i aria-hidden="true" /> Daily goal
               </span>
