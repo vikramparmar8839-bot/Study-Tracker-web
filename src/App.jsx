@@ -580,10 +580,10 @@ function App() {
   );
 
   const weeklyStudyMinutes = useMemo(() => {
-    // Start of the day 6 days ago, so "last 7 days" includes whole days
+    // Monday 00:00 of the current week, so the total resets every Monday
     const weekStart = new Date();
     weekStart.setHours(0, 0, 0, 0);
-    weekStart.setDate(weekStart.getDate() - 6);
+    weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
 
     return studySessions
       .filter((session) => {
@@ -591,7 +591,7 @@ function App() {
         return sessionDate >= weekStart;
       })
       .reduce((total, session) => total + Number(session.duration || 0), 0);
-  }, [studySessions]);
+  }, [studySessions, todayKey]);
 
   const studyStreak = useMemo(() => {
     const dates = new Set(studySessions.map((session) => session.date));
@@ -694,11 +694,11 @@ function App() {
     1
   );
 
-  // Same rolling "last 7 days" window as weeklyStudyMinutes, split by subject
+  // Same Monday-based week as weeklyStudyMinutes, split by subject
   const weeklySubjectStudyTotals = useMemo(() => {
     const weekStart = new Date();
     weekStart.setHours(0, 0, 0, 0);
-    weekStart.setDate(weekStart.getDate() - 6);
+    weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
 
     const weekSessions = studySessions.filter((session) => {
       const sessionDate = new Date(`${session.date}T12:00:00`);
@@ -711,7 +711,7 @@ function App() {
         .filter((session) => session.subject === subject.name)
         .reduce((total, session) => total + Number(session.duration || 0), 0),
     }));
-  }, [subjects, studySessions]);
+  }, [subjects, studySessions, todayKey]);
 
   const maxWeeklySubjectStudyMinutes = Math.max(
     ...weeklySubjectStudyTotals.map((item) => item.minutes),

@@ -92,7 +92,7 @@ export default function Dashboard({
             <strong className="mini-value">
               {formatStudyTime(weeklyStudyMinutes)}
             </strong>
-            <span className="mini-sub">Last 7 days</span>
+            <span className="mini-sub">Since Monday</span>
           </div>
 
           <div className="productivity-mini-card weekchart-card">
@@ -197,7 +197,7 @@ export default function Dashboard({
           <div className="panel-header">
             <div>
               <h2>Study by Subject</h2>
-              <p>Where your study time went in the last 7 days.</p>
+              <p>Where your study time went this week.</p>
             </div>
           </div>
 

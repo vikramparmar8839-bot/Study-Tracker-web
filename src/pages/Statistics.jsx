@@ -131,7 +131,7 @@ export default function Statistics({
           <div className="panel-header">
             <div>
               <h2>Study by Subject</h2>
-              <p>Your recorded focus time in the last 7 days.</p>
+              <p>Your recorded focus time this week.</p>
             </div>
           </div>
 
