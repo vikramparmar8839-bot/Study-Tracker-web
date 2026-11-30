@@ -382,7 +382,7 @@ export function usePomodoro({ subjects = [], onSessionComplete } = {}) {
     if (groupId) {
       if (secs < 60) return; // under a minute does not count for a group
       const endedAt = Date.now();
-      saveSession({ id, startedAt: endedAt - secs * 1000, endedAt, groupId })
+      saveSession({ id, startedAt: endedAt - secs * 1000, endedAt, subject, groupId })
         .then(() => window.dispatchEvent(new Event(SESSION_SAVED_EVENT)))
         .catch(console.error);
     } else {

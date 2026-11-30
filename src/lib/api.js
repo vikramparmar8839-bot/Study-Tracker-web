@@ -96,7 +96,7 @@ export async function flushPendingSessions() {
   if (savedAny) window.dispatchEvent(new Event(SESSION_SAVED_EVENT));
 }
 
-/** Numbers for the dashboard cards: today, this week, streak. */
+/** Numbers for the dashboard: today, this week, streak, plus this week's seconds per day and per subject. */
 export async function getMyStats() {
   const rows = await supabase.rpc('my_stats', { p_tz: TZ }).then(unwrap);
   const r = rows?.[0] ?? {};
@@ -104,6 +104,10 @@ export async function getMyStats() {
     todaySec: Number(r.today_sec ?? 0),
     weekSec: Number(r.week_sec ?? 0),
     streak: r.streak ?? 0,
+    // undefined (not {}) when the server function hasn't been updated yet,
+    // so the dashboard falls back to this device's own log
+    daySec: r.day_sec ?? undefined,         // { "YYYY-MM-DD": seconds }
+    subjectSec: r.subject_sec ?? undefined, // { "Subject name": seconds }
   };
 }
 

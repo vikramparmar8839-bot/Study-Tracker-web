@@ -15,6 +15,12 @@ import './groups-status.css';
 const formatClock = (sec) =>
   `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 
+const MAX_SUBJECT = 40;
+const shortSubject = (s) => {
+  const text = typeof s === 'string' ? s.trim() : '';
+  return text.length > MAX_SUBJECT ? `${text.slice(0, MAX_SUBJECT - 1)}…` : text;
+};
+
 /* small live-status chip shown next to each member */
 export function MemberStatus({ info, lastSeen }) {
   if (!info || info.state === 'idle') {
@@ -23,9 +29,11 @@ export function MemberStatus({ info, lastSeen }) {
     return <span className="st-status idle">{seen ? `Last seen ${seen.text}` : 'Not studying'}</span>;
   }
   const label = info.state === 'focus' ? 'Focusing' : 'On break';
+  // the subject only matters while focusing, so breaks stay short
+  const subject = info.state === 'focus' ? shortSubject(info.subject) : '';
   return (
     <span className={`st-status ${info.state}`}>
-      {label} · {info.paused ? 'paused' : `${formatClock(info.remaining)} left`}
+      {label} · {subject && `${subject} · `}{info.paused ? 'paused' : `${formatClock(info.remaining)} left`}
     </span>
   );
 }
@@ -114,7 +122,12 @@ function GroupRoom({ group, onLeave, notify, pomodoro }) {
 
   // for myself use the local timer so the chip reacts instantly
   const myInfo = live
-    ? { state: pomodoro.phase === 'focus' ? 'focus' : 'break', paused: !pomodoro.running, remaining: pomodoro.remaining }
+    ? {
+        state: pomodoro.phase === 'focus' ? 'focus' : 'break',
+        paused: !pomodoro.running,
+        remaining: pomodoro.remaining,
+        subject: pomodoro.subject, // "" means General Study
+      }
     : { state: 'idle' };
 
   const stateLabel =

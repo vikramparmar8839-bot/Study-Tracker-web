@@ -18,7 +18,7 @@ import Timetable from "./pages/Timetable";
 import Syllabus from "./pages/Syllabus";
 import Attendance from "./pages/Attendance";
 import useTodos, { TODOS_STORAGE_KEY } from "./hooks/useTodos";
-import useServerStreak from "./hooks/useServerStreak";
+import useServerStats from "./hooks/useServerStats";
 import { DEFAULT_SUBJECTS, DEFAULT_SETTINGS, ACCENT_OPTIONS } from "./constants";
 import { applyLiquidGlass, getLocalDateKey } from "./utils";
 import {
@@ -555,13 +555,22 @@ function App() {
 
   const todayKey = getLocalDateKey();
 
-  const todayStudyMinutes = useMemo(
+  // Today / this week / streak from Supabase: the same totals every study group uses,
+  // so the dashboard and all groups always agree. undefined = loading, null = unavailable.
+  const serverStats = useServerStats(user?.id);
+
+  // This device's own log (kept as a fallback while loading, offline or logged out)
+  const localTodayMinutes = useMemo(
     () =>
       studySessions
         .filter((session) => session.date === todayKey)
         .reduce((total, session) => total + Number(session.duration || 0), 0),
     [studySessions, todayKey]
   );
+
+  const todayStudyMinutes = serverStats
+    ? Math.floor(serverStats.todaySec / 60)
+    : localTodayMinutes;
 
   const sessionsToday = useMemo(
     () =>
@@ -580,7 +589,7 @@ function App() {
     [studySessions]
   );
 
-  const weeklyStudyMinutes = useMemo(() => {
+  const localWeeklyMinutes = useMemo(() => {
     // Monday 00:00 of the current week, so the total resets every Monday
     const weekStart = new Date();
     weekStart.setHours(0, 0, 0, 0);
@@ -594,9 +603,12 @@ function App() {
       .reduce((total, session) => total + Number(session.duration || 0), 0);
   }, [studySessions, todayKey]);
 
+  const weeklyStudyMinutes = serverStats
+    ? Math.floor(serverStats.weekSec / 60)
+    : localWeeklyMinutes;
+
   // Streak comes from Supabase (same number as the Leaderboard); "…" while loading
-  const serverStreak = useServerStreak(user?.id);
-  const studyStreak = serverStreak ?? "…";
+  const studyStreak = serverStats?.streak ?? "…";
 
 // Weekly chart: Monday-Sunday of the current week, minutes studied per day
   const weeklyChart = useMemo(() => {
@@ -624,7 +636,16 @@ function App() {
       const date = new Date(monday);
       date.setDate(monday.getDate() + i);
       const key = getLocalDateKey(date);
-      const minutes = minutesByDate[key] || 0;
+      // today's bar uses the server total so it matches the Daily Goal tile;
+      // other days use the server's per-day totals (from my_stats), and fall back
+      // to this device's log if the server numbers aren't available
+      const serverDays = serverStats?.daySec;
+      const minutes =
+        key === todayKey && serverStats
+          ? todayStudyMinutes
+          : serverDays
+          ? Math.floor((Number(serverDays[key]) || 0) / 60)
+          : minutesByDate[key] || 0;
 
       // Level is relative to the daily goal, so level 4 = goal reached
       let level = 0;
@@ -659,7 +680,7 @@ function App() {
       goalLine: (goalMinutes / scaleMax) * 100,
       activeDays: days.filter((day) => day.minutes > 0).length,
     };
-  }, [studySessions, settings.dailyStudyGoal]);
+  }, [studySessions, settings.dailyStudyGoal, serverStats, todayStudyMinutes]);
 
 
   const subjectStudyTotals = useMemo(
@@ -682,7 +703,16 @@ function App() {
   );
 
   // Same Monday-based week as weeklyStudyMinutes, split by subject
+  // Uses the server's per-subject totals (my_stats) when available, otherwise this device's log
   const weeklySubjectStudyTotals = useMemo(() => {
+    const serverSubjects = serverStats?.subjectSec;
+    if (serverSubjects) {
+      return subjects.map((subject) => ({
+        name: subject.name,
+        minutes: Math.floor((Number(serverSubjects[subject.name]) || 0) / 60),
+      }));
+    }
+
     const weekStart = new Date();
     weekStart.setHours(0, 0, 0, 0);
     weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
@@ -698,7 +728,7 @@ function App() {
         .filter((session) => session.subject === subject.name)
         .reduce((total, session) => total + Number(session.duration || 0), 0),
     }));
-  }, [subjects, studySessions, todayKey]);
+  }, [subjects, studySessions, todayKey, serverStats]);
 
   const maxWeeklySubjectStudyMinutes = Math.max(
     ...weeklySubjectStudyTotals.map((item) => item.minutes),

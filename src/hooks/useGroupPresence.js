@@ -10,7 +10,7 @@ const PAUSE_STALE_MS = 3_600_000; // a PAUSED timer with no sign of life for 1 h
  * Live status of every member in a group.
  *
  *   const presence = useGroupPresence(groupId);
- *   presence[userId] -> { state: 'idle' | 'focus' | 'break', paused: bool, remaining: seconds }
+ *   presence[userId] -> { state: 'idle' | 'focus' | 'break', paused: bool, remaining: seconds, subject: string }
  *   (a member with no entry is simply idle)
  */
 export function useGroupPresence(groupId) {
@@ -76,8 +76,8 @@ export function useGroupPresence(groupId) {
         ? serverNow - Date.parse(r.updated_at) < PAUSE_STALE_MS
         : remaining > 0);
       out[uid] = live
-        ? { state: r.state, paused: r.paused, remaining }
-        : { state: 'idle', paused: false, remaining: 0 };
+        ? { state: r.state, paused: r.paused, remaining, subject: r.subject || '' }
+        : { state: 'idle', paused: false, remaining: 0, subject: '' };
     }
     return out;
   }, [rows, now]);

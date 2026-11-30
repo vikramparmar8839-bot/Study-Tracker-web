@@ -30,6 +30,10 @@ export default function Dashboard({
     () => weeklyChart.days.find((d) => d.isToday)?.key ?? null
   );
   const selectedDay = weeklyChart.days.find((d) => d.key === selectedDayKey);
+  // subject totals can come from the server even when this device has no local sessions
+  const hasSubjectData =
+    studySessions.length > 0 ||
+    weeklySubjectStudyTotals.some((item) => item.minutes > 0);
   const greeting =
     new Date().getHours() < 12
       ? "Good morning"
@@ -201,7 +205,7 @@ export default function Dashboard({
             </div>
           </div>
 
-          {studySessions.length === 0 ? (
+          {!hasSubjectData ? (
             <p className="empty">
               Start a focus session to see your study distribution.
             </p>
