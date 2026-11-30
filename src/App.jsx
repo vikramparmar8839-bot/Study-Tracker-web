@@ -13,6 +13,7 @@ import { NudgeHost } from "./pages/Nudge";
 import { syncPush, unlinkPush } from "./lib/push";
 import Dashboard from "./pages/Dashboard";
 import Statistics from "./pages/Statistics";
+import StudyCalendar from "./pages/StudyCalendar";
 import Settings from "./pages/Settings";
 import Timetable from "./pages/Timetable";
 import Syllabus from "./pages/Syllabus";
@@ -26,6 +27,7 @@ import {
   BarChart3,
   BookOpen,
   CalendarDays,
+  CalendarRange,
   TrendingUp,
   Trophy,
   Users,
@@ -912,6 +914,7 @@ function App() {
     ["syllabus", "Syllabus", BookOpen],
     ["timetable", "Timetable", CalendarDays],
     ["statistics", "Statistics", TrendingUp],
+    ["calendar", "Calendar", CalendarRange],
     ["leaderboard", "Leaderboard", Trophy],
     ["friends", "Friends", Users],
     ["groups", "Study Groups", Handshake],
@@ -925,7 +928,7 @@ function App() {
     ["syllabus", BookOpen, "Syllabus"],
     ["timetable", CalendarDays, "Timetable"],
   ];
-  const MORE_KEYS = ["statistics", "leaderboard", "friends", "attendance", "settings"];
+  const MORE_KEYS = ["statistics", "calendar", "leaderboard", "friends", "attendance", "settings"];
   // keeps the "More" menu in the same order as MORE_KEYS
   const moreItems = MORE_KEYS.map((key) => NAV.find(([navKey]) => navKey === key));
   const moreActive = MORE_KEYS.includes(page);
@@ -1086,6 +1089,7 @@ function App() {
               weeklySubjectStudyTotals={weeklySubjectStudyTotals}
             />
           )}
+          {page === "calendar" && <StudyCalendar settings={settings} />}
           {page === "leaderboard" && <Leaderboard />}
           {page === "friends" && <Friends />}
           {page === "groups" && (

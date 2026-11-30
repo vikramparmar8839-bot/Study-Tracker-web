@@ -111,6 +111,19 @@ export async function getMyStats() {
   };
 }
 
+/**
+ * One month of study for the Calendar page (month is 1-12).
+ * Returns { "YYYY-MM-DD": { sec, subjects: { "Subject": seconds } } } for days that have study.
+ */
+export async function getMonthStats(year, month) {
+  const rows = await supabase.rpc('my_month', { p_year: year, p_month: month, p_tz: TZ }).then(unwrap);
+  const days = {};
+  for (const r of rows ?? []) {
+    days[r.study_date] = { sec: Number(r.total_sec ?? 0), subjects: r.subject_sec ?? {} };
+  }
+  return days;
+}
+
 /* ---------------- leaderboards ---------------- */
 
 export const friendsLeaderboard = (period = 'week') =>
