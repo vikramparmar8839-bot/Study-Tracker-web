@@ -5,13 +5,14 @@ import './social.css';
 const TABS = [
   { key: 'today', label: 'Today' },
   { key: 'week', label: 'This week' },
-  { key: 'all', label: 'All time' },
+  { key: 'year', label: 'This year' },
 ];
 
 export const fmtDuration = (sec) => {
   const m = Math.round(sec / 60);
   if (m < 60) return `${m}m`;
   const h = Math.floor(m / 60);
+  if (h >= 1000) return `${h.toLocaleString('en-US')}h`;
   return `${h}h ${String(m % 60).padStart(2, '0')}m`;
 };
 

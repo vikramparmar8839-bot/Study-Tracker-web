@@ -18,6 +18,7 @@ import Timetable from "./pages/Timetable";
 import Syllabus from "./pages/Syllabus";
 import Attendance from "./pages/Attendance";
 import useTodos, { TODOS_STORAGE_KEY } from "./hooks/useTodos";
+import useServerStreak from "./hooks/useServerStreak";
 import { DEFAULT_SUBJECTS, DEFAULT_SETTINGS, ACCENT_OPTIONS } from "./constants";
 import { applyLiquidGlass, getLocalDateKey } from "./utils";
 import {
@@ -593,23 +594,9 @@ function App() {
       .reduce((total, session) => total + Number(session.duration || 0), 0);
   }, [studySessions, todayKey]);
 
-  const studyStreak = useMemo(() => {
-    const dates = new Set(studySessions.map((session) => session.date));
-    let streak = 0;
-    const current = new Date();
-
-    // Haven't studied yet today? The streak is still alive from yesterday.
-    if (!dates.has(getLocalDateKey(current))) {
-      current.setDate(current.getDate() - 1);
-    }
-
-    while (dates.has(getLocalDateKey(current))) {
-      streak++;
-      current.setDate(current.getDate() - 1);
-    }
-
-    return streak;
-  }, [studySessions]);
+  // Streak comes from Supabase (same number as the Leaderboard); "…" while loading
+  const serverStreak = useServerStreak(user?.id);
+  const studyStreak = serverStreak ?? "…";
 
 // Weekly chart: Monday-Sunday of the current week, minutes studied per day
   const weeklyChart = useMemo(() => {

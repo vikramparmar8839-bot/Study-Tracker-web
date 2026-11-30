@@ -1,4 +1,7 @@
+import { useEffect, useState } from "react";
 import { formatStudyTime } from "../utils";
+import { friendsLeaderboard, SESSION_SAVED_EVENT } from "../lib/api";
+import { fmtDuration } from "./Leaderboard";
 
 export default function Statistics({
   DAYS,
@@ -11,10 +14,54 @@ export default function Statistics({
   subjects,
   timetable,
   todayStudyMinutes,
-  totalStudyMinutes,
   weeklyStudyMinutes,
   weeklySubjectStudyTotals,
 }) {
+  // Same number as your "This year" row on the Leaderboard.
+  // undefined = loading, null = could not load
+  const [yearSec, setYearSec] = useState(undefined);
+
+  useEffect(() => {
+    let active = true;
+    let latest = 0;
+
+    const load = () => {
+      const request = ++latest;
+      friendsLeaderboard("year")
+        .then((rows) => {
+          if (!active || request !== latest) return;
+          const me = rows?.find((row) => row.is_me);
+          setYearSec(me ? Number(me.total_sec) : null);
+        })
+        .catch((error) => {
+          console.error(error);
+          // keep the last good number if a refresh fails
+          if (active && request === latest) setYearSec((prev) => prev ?? null);
+        });
+    };
+
+    // refresh after a session is saved, or when you come back to the app
+    const onVisible = () => {
+      if (document.visibilityState === "visible") load();
+    };
+
+    load();
+    window.addEventListener(SESSION_SAVED_EVENT, load);
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      active = false;
+      window.removeEventListener(SESSION_SAVED_EVENT, load);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+
+  // the yearly total resets at midnight India time on 1 January
+  const indiaYear = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+  }).format(new Date());
+
   const totalPresent = subjects.reduce((sum, s) => sum + s.present, 0);
   const totalAbsent = subjects.reduce((sum, s) => sum + s.absent, 0);
   const totalClasses = totalPresent + totalAbsent;
@@ -84,8 +131,14 @@ export default function Statistics({
           <strong>{overall}%</strong>
         </div>
         <div className="stat-card">
-          <span>Total Study Time</span>
-          <strong>{formatStudyTime(totalStudyMinutes)}</strong>
+          <span>Study Time in {indiaYear}</span>
+          <strong>
+            {yearSec === undefined
+              ? "…"
+              : yearSec === null
+                ? "—"
+                : fmtDuration(yearSec)}
+          </strong>
         </div>
         <div className="stat-card">
           <span>This Week</span>
