@@ -107,22 +107,28 @@
 }
 .dk-art .dk-dot { fill: var(--c); stroke: none; }
 .dk-art .dk-top { fill: rgba(255, 255, 255, 0.1); }
-.dk-art .dk-lid { fill: rgba(18, 18, 26, 0.9); }
 .dk-art .dk-shade { fill: var(--lamp); }
 .dk-art .dk-cone { fill: var(--lamp); stroke: none; opacity: 0.16; }
 .dk-art .dk-mug rect { fill: rgba(95, 211, 154, 0.18); }
 .dk-art .dk-steam { stroke-width: 1.6; opacity: 0.7; }
 
-/* lit lamp glows, laptop glows while focusing */
+/* lit lamp glows */
 .dk-art-focus .dk-shade,
 .dk-art-break .dk-shade { filter: drop-shadow(0 0 5px var(--lamp)); }
-.dk-art-focus .dk-lid { fill: rgba(255, 180, 84, 0.22); }
-.dk-art-focus .dk-lid + .dk-dot { filter: drop-shadow(0 0 4px #ffb454); }
+
+/* books, paper and pen */
+.dk-art .dk-book { fill: rgba(255, 255, 255, 0.08); }
+.dk-art .dk-book-hi { fill: var(--c); fill-opacity: 0.28; }
+.dk-art .dk-paper-bg { fill: rgba(18, 18, 26, 0.95); stroke: none; }
+.dk-art .dk-paper { fill: rgba(255, 255, 255, 0.14); stroke-width: 1.8; }
+.dk-art .dk-ink { stroke-width: 1.4; opacity: 0.85; }
+.dk-art .dk-pen { stroke-width: 2; }
+.dk-art-focus .dk-pen { stroke: #ffe2b8; }
 
 /* a little life */
 @keyframes dk-lean {
   0%, 100% { transform: translateY(0) rotate(0deg); }
-  50%      { transform: translateY(1.4px) rotate(2deg); }
+  50%      { transform: translateY(1.6px) rotate(3deg); }
 }
 @keyframes dk-flicker {
   0%, 100% { opacity: 0.16; }
@@ -135,10 +141,30 @@
 }
 .dk-art-focus .dk-head { transform-box: fill-box; transform-origin: 50% 100%; animation: dk-lean 3.4s ease-in-out infinite; }
 .dk-art-focus .dk-cone { animation: dk-flicker 2.6s ease-in-out infinite; }
+
+/* writing: the right arm (with pen) scribbles from the shoulder while the lines on the paper draw themselves */
+@keyframes dk-write {
+  0%, 100% { transform: rotate(0deg); }
+  20%      { transform: rotate(-7deg); }
+  45%      { transform: rotate(4deg); }
+  70%      { transform: rotate(-6deg); }
+}
+@keyframes dk-ink {
+  0%   { stroke-dashoffset: 1; opacity: 0.85; }
+  30%  { stroke-dashoffset: 0; opacity: 0.85; }
+  88%  { stroke-dashoffset: 0; opacity: 0.85; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.dk-art-focus .dk-write { transform-origin: 63px 55.5px; animation: dk-write 1.3s ease-in-out infinite; }
+.dk-art-focus .dk-ink { stroke-dasharray: 1; animation: dk-ink 7s linear infinite; }
+.dk-art-focus .dk-ink-2 { animation-delay: 2.2s; }
+.dk-art-focus .dk-ink-3 { animation-delay: 4.4s; }
 .dk-art-break .dk-steam { animation: dk-rise 2.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .dk-art-focus .dk-head,
   .dk-art-focus .dk-cone,
+  .dk-art-focus .dk-write,
+  .dk-art-focus .dk-ink,
   .dk-art-break .dk-steam { animation: none; }
 }
 

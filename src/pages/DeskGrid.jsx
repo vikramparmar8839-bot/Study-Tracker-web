@@ -76,9 +76,9 @@ function Face({ state }) {
     return (
       <>
         <path d="M41.5 25.8 L46 26.8 M54.5 25.8 L50 26.8" />
-        <circle className="dk-dot" cx="44" cy="30" r="1.3" />
-        <circle className="dk-dot" cx="52" cy="30" r="1.3" />
-        <path d="M45.5 35 H50.5" />
+        <circle className="dk-dot" cx="44" cy="31.2" r="1.3" />
+        <circle className="dk-dot" cx="52" cy="31.2" r="1.3" />
+        <path d="M45.5 35.5 H50.5" />
       </>
     );
   }
@@ -108,27 +108,56 @@ function Scene({ state, id }) {
         </g>
       ) : (
         <g className="dk-person">
-          {/* shoulders, neck, arms */}
+          {/* shoulders, neck */}
           <path d="M30 66 V57 Q30 46 48 46 Q66 46 66 57 V66" />
           <path d="M48 40 V46" />
-          <path d="M33 56 Q31 63 39 64 M63 56 Q65 63 57 64" />
-          {/* head */}
+          {/* head (leans over the paper while focusing) */}
           <g className="dk-head">
             <circle cx="48" cy="30" r="10" />
             <Hair />
             <Face state={state} />
           </g>
-          {/* laptop (back of the lid) */}
-          <rect className="dk-lid" x="37" y="53" width="22" height="13" rx="2.5" />
-          <circle className="dk-dot" cx="48" cy="59.5" r="1.8" />
-          {/* coffee on a break */}
-          {state === 'break' && (
-            <g className="dk-mug">
-              <rect x="14" y="55" width="10" height="11" rx="2" />
-              <path d="M24 57.5 q4.5 0 4.5 3.5 q0 3.5 -4.5 3.5" />
-              <path className="dk-steam" d="M16.5 51 q-2 -3 0 -6 M21 51 q-2 -3 0 -6" />
-            </g>
-          )}
+        </g>
+      )}
+
+      {/* paper lying on the desk, with handwriting that draws itself while focusing */}
+      {!away && (
+        <g className="dk-sheet">
+          <path className="dk-paper-bg" d="M35 66 L38 56 H58 L61 66 Z" />
+          <path className="dk-paper" d="M35 66 L38 56 H58 L61 66 Z" />
+          <path className="dk-ink dk-ink-1" pathLength="1" d="M40 58.6 H56.5" />
+          <path className="dk-ink dk-ink-2" pathLength="1" d="M39 61.2 H57.5" />
+          <path className="dk-ink dk-ink-3" pathLength="1" d="M38.2 63.8 H55" />
+        </g>
+      )}
+
+      {/* arms: left hand holds the paper, right hand writes (pen only while focusing) */}
+      {!away && (
+        <>
+          <path d="M33 55.5 Q29 63 43 63.8" />
+          <g className="dk-write">
+            <path d="M63 55.5 Q67 63 53 63.8" />
+            {state === 'focus' && <path className="dk-pen" d="M50.5 65 L56.5 56" />}
+          </g>
+        </>
+      )}
+
+      {/* a stack of books */}
+      <g className="dk-books">
+        <rect className="dk-book" x="4" y="59" width="24" height="7" rx="1.5" />
+        <path d="M8 59 V66 M24 59 V66" />
+        <rect className="dk-book dk-book-hi" x="7" y="52.5" width="20" height="6.5" rx="1.5" />
+        <path d="M11 52.5 V59 M23 52.5 V59" />
+        <rect className="dk-book" x="9" y="46.5" width="16" height="6" rx="1.5" />
+        <path d="M13 46.5 V52.5" />
+      </g>
+
+      {/* coffee on a break */}
+      {state === 'break' && (
+        <g className="dk-mug">
+          <rect x="69" y="55" width="9" height="11" rx="2" />
+          <path d="M78 57.5 q4.5 0 4.5 3.5 q0 3.5 -4.5 3.5" />
+          <path className="dk-steam" d="M71.5 51 q-2 -3 0 -6 M76 51 q-2 -3 0 -6" />
         </g>
       )}
 
