@@ -12,7 +12,7 @@ import { playAlarm, unlockAlarm } from "./lib/alarm"; // adjust the path if this
 
 const PRESETS = {
   classic: { label: "Classic", focus: 25, short: 5, long: 15, rounds: 4 },
-  deep: { label: "Deep work", focus: 50, short: 10, long: 30, rounds: 3 },
+  deep: { label: "Deep work", focus: 60, short: 10, long: 30, rounds: 3 },
   quick: { label: "Quick", focus: 15, short: 3, long: 10, rounds: 4 },
 };
 
@@ -1500,6 +1500,25 @@ export default function PomodoroTimer({ pomodoro: p, subjects = [], sessionsToda
 
       <div className="pomo-selects">
       {phase === "focus" && (
+        <div className="focus-subject focus-preset">
+          <select
+            value={p.activePreset}
+            onChange={(e) => e.target.value !== "custom" && p.applyPreset(e.target.value)}
+            disabled={locked}
+            aria-label="Timer preset"
+            title={locked ? "Reset the timer to change preset" : "Timer preset"}
+          >
+            {Object.entries(PRESETS).map(([key, preset]) => (
+              <option key={key} value={key}>
+                {preset.label} {preset.focus}/{preset.short}
+              </option>
+            ))}
+            {p.activePreset === "custom" && <option value="custom">Custom</option>}
+          </select>
+        </div>
+      )}
+
+      {phase === "focus" && (
         <div className="focus-subject">
           <select
             value={p.subject}
@@ -1570,26 +1589,6 @@ export default function PomodoroTimer({ pomodoro: p, subjects = [], sessionsToda
 
       <details className="pomo-settings">
         <summary>Timer settings</summary>
-
-        <div className="pomo-presets" role="group" aria-label="Presets">
-          {Object.entries(PRESETS).map(([key, preset]) => (
-            <button
-              key={key}
-              type="button"
-              disabled={locked}
-              className={p.activePreset === key ? "pomo-chip active" : "pomo-chip"}
-              onClick={() => p.applyPreset(key)}
-            >
-              {preset.label}
-              <small>
-                {preset.focus}/{preset.short}
-              </small>
-            </button>
-          ))}
-          <span className={p.activePreset === "custom" ? "pomo-chip active static" : "pomo-chip static"}>
-            Custom
-          </span>
-        </div>
 
         <div className="pomo-grid">
           <NumberField label="Focus" suffix="min" range={LIMITS.focus} value={settings.focus} disabled={locked} onChange={p.update("focus")} />

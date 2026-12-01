@@ -3227,3 +3227,30 @@ select option:checked {
   .cal-title h2 { font-size: 22px; }
   .cal-subject-row { grid-template-columns: 84px minmax(0, 1fr) 56px; gap: 8px; }
 }
+
+/* ---------- Compact dropdown row in the timer card ---------- */
+.pomo .pomo-selects { gap: 8px; width: min(100%, 560px); }
+.pomo .pomo-selects select {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: auto;
+  min-height: 0;
+  padding: 9px 16px;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+/* base-select puts the chosen text in <selectedcontent>; keep it centred too */
+.pomo .pomo-selects select selectedcontent {
+  display: flex;
+  align-items: center;
+  line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* preset dropdown sizes to its text; subject and group share the rest */
+.pomo .focus-subject.focus-preset { flex: 0 0 auto; }
+.pomo .focus-subject.focus-preset select { width: auto; min-width: 140px; }
+.pomo .pomo-selects select::picker-icon { display: none; }
