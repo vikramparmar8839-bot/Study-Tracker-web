@@ -1,0 +1,237 @@
+/* ---------- view toggle (List / Desks) ---------- */
+.st-view-toggle {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.st-view-toggle button {
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: none;
+}
+.st-view-toggle button.active {
+  background: rgba(124, 124, 255, 0.25);
+  color: #fff;
+}
+.st-week-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- desk grid ---------- */
+.dk-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.dk-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 16px 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: center;
+  min-width: 0;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.dk-tile:hover { background: rgba(255, 255, 255, 0.055); }
+/* the tile you are using (e.g. the Nudge popup is open) rises above its neighbours */
+.dk-tile:hover,
+.dk-tile:focus-within { z-index: 30; }
+.dk-tile.me {
+  background: rgba(124, 124, 255, 0.12);
+  border-color: rgba(124, 124, 255, 0.35);
+}
+
+/* focusing tiles get a soft glow so they stand out in the room */
+.dk-tile.focus {
+  border-color: rgba(255, 180, 84, 0.4);
+  background: radial-gradient(120% 90% at 50% 0%, rgba(255, 180, 84, 0.15), rgba(255, 255, 255, 0.03));
+}
+.dk-tile.break {
+  border-color: rgba(95, 211, 154, 0.35);
+  background: radial-gradient(120% 90% at 50% 0%, rgba(95, 211, 154, 0.12), rgba(255, 255, 255, 0.03));
+}
+/* dim the content of offline tiles, but NOT the tile itself: opacity on the tile would also fade the Nudge popup */
+.dk-tile.offline .dk-scene,
+.dk-tile.offline .dk-who,
+.dk-tile.offline .dk-time,
+.dk-tile.offline .dk-sub,
+.dk-tile.offline .dk-medal { opacity: 0.55; }
+.dk-tile.offline .st-nudge > button { opacity: 0.6 !important; }
+
+.dk-medal {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+/* line-art scene: every stroke uses --c, which each state sets below */
+.dk-tile { --c: rgba(255, 255, 255, 0.5); --lamp: none; }
+.dk-tile.online  { --c: #c4c6ff; --lamp: rgba(255, 220, 150, 0.55); }
+.dk-tile.focus   { --c: #ffb454; --lamp: #ffb454; }
+.dk-tile.break   { --c: #5fd39a; --lamp: #5fd39a; }
+.dk-tile.offline { --c: rgba(255, 255, 255, 0.45); }
+
+.dk-scene {
+  position: relative;
+  isolation: isolate; /* keeps the drawing inside the tile so it can never paint over a popup */
+  width: 120px;
+  height: 100px;
+}
+.dk-art {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dk-art .dk-dot { fill: var(--c); stroke: none; }
+.dk-art .dk-top { fill: rgba(255, 255, 255, 0.1); }
+.dk-art .dk-lid { fill: rgba(18, 18, 26, 0.9); }
+.dk-art .dk-shade { fill: var(--lamp); }
+.dk-art .dk-cone { fill: var(--lamp); stroke: none; opacity: 0.16; }
+.dk-art .dk-mug rect { fill: rgba(95, 211, 154, 0.18); }
+.dk-art .dk-steam { stroke-width: 1.6; opacity: 0.7; }
+
+/* lit lamp glows, laptop glows while focusing */
+.dk-art-focus .dk-shade,
+.dk-art-break .dk-shade { filter: drop-shadow(0 0 5px var(--lamp)); }
+.dk-art-focus .dk-lid { fill: rgba(255, 180, 84, 0.22); }
+.dk-art-focus .dk-lid + .dk-dot { filter: drop-shadow(0 0 4px #ffb454); }
+
+/* a little life */
+@keyframes dk-lean {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(1.4px) rotate(2deg); }
+}
+@keyframes dk-flicker {
+  0%, 100% { opacity: 0.16; }
+  50%      { opacity: 0.22; }
+}
+@keyframes dk-rise {
+  0%   { transform: translateY(2px); opacity: 0; }
+  40%  { opacity: 0.8; }
+  100% { transform: translateY(-3px); opacity: 0; }
+}
+.dk-art-focus .dk-head { transform-box: fill-box; transform-origin: 50% 100%; animation: dk-lean 3.4s ease-in-out infinite; }
+.dk-art-focus .dk-cone { animation: dk-flicker 2.6s ease-in-out infinite; }
+.dk-art-break .dk-steam { animation: dk-rise 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .dk-art-focus .dk-head,
+  .dk-art-focus .dk-cone,
+  .dk-art-break .dk-steam { animation: none; }
+}
+
+.dk-who {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  margin-top: 4px;
+}
+.dk-name {
+  min-width: 0;
+  font-size: 0.92rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-tile.me .dk-name { color: #b4b7ff; }
+.dk-you {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #b4b7ff;
+  background: rgba(124, 124, 255, 0.2);
+}
+.dk-time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.dk-tile.focus .dk-time { color: #ffcf8f; }
+.dk-tile.break .dk-time { color: #8ce8ba; }
+
+.dk-sub {
+  max-width: 100%;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.5);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-tile.focus .dk-sub { color: #ffcf8f; }
+.dk-tile.break .dk-sub,
+.dk-tile.online .dk-sub { color: #8ce8ba; }
+
+/* ---- Nudge popup inside a tile ----
+   Nudge.jsx sets its position with inline styles, so these overrides need !important.
+   The wrapper becomes static so the popup lines up with the whole tile, then opens just below it. */
+.dk-tile .st-nudge { position: static !important; margin-left: 0 !important; }
+.dk-tile .st-nudge > [role="dialog"] {
+  top: calc(100% + 8px) !important;
+  bottom: auto !important;
+  width: min(260px, calc(100vw - 32px)) !important;
+  box-sizing: border-box !important;
+  /* one column that is allowed to shrink: otherwise the no-wrap buttons push the content past the popup's edge */
+  grid-template-columns: minmax(0, 1fr) !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%);
+}
+.dk-tile .st-nudge > [role="dialog"] * { box-sizing: border-box; }
+.dk-tile .st-nudge > [role="dialog"] > div { min-width: 0; }
+/* the "Just nudge, no message" button fills the popup instead of sticking out of it */
+.dk-tile .st-nudge > [role="dialog"] > button {
+  width: 100%;
+  white-space: normal !important;
+}
+
+/* open upwards, or over the tile, when there is no room below it on screen */
+.dk-tile[data-vert="up"] .st-nudge > [role="dialog"] {
+  top: auto !important; bottom: calc(100% + 8px) !important;
+}
+.dk-tile[data-vert="over"] .st-nudge > [role="dialog"] {
+  top: 0 !important; bottom: auto !important;
+}
+.dk-tile[data-align="left"] .st-nudge > [role="dialog"] {
+  left: 0 !important; right: auto !important; transform: none;
+}
+.dk-tile[data-align="right"] .st-nudge > [role="dialog"] {
+  left: auto !important; right: 0 !important; transform: none;
+}
+
+.dk-tile .st-nudge {
+  margin-top: 8px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  min-height: 0;
+}
+
+@media (max-width: 600px) {
+  .dk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .dk-tile { padding: 14px 8px 10px; }
+}

@@ -9,6 +9,7 @@ import { useGroupChat } from '../hooks/useGroupChat';
 import { useLastSeen, lastSeenInfo } from '../hooks/useLastSeen';
 import { NudgeButton } from './Nudge';
 import { Avatar } from './Avatar';
+import DeskGrid from './DeskGrid';
 import './social.css';
 import './groups-status.css';
 
@@ -56,6 +57,15 @@ function GroupRoom({ group, onLeave, notify, pomodoro }) {
   const [chatOpen, setChatOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
+
+  // List or Desks layout for the members; remembered on this device
+  const [view, setView] = useState(() => {
+    try { return localStorage.getItem('st-groups-view') === 'desks' ? 'desks' : 'list'; } catch { return 'list'; }
+  });
+  const pickView = (v) => {
+    setView(v);
+    try { localStorage.setItem('st-groups-view', v); } catch { /* storage blocked: it just won't be remembered */ }
+  };
 
   const copyCode = async () => {
     try {
@@ -206,8 +216,24 @@ function GroupRoom({ group, onLeave, notify, pomodoro }) {
 
       <div className="st-week-head">
         <h4>This week</h4>
-        <span className="st-total">👥 {fmtDuration(rows.reduce((a, r) => a + Number(r.total_sec || 0), 0))} together</span>
+        <div className="st-week-tools">
+          <div className="st-view-toggle" role="group" aria-label="Members layout">
+            <button type="button" className={view === 'list' ? 'active' : ''} onClick={() => pickView('list')}>List</button>
+            <button type="button" className={view === 'desks' ? 'active' : ''} onClick={() => pickView('desks')}>Desks</button>
+          </div>
+          <span className="st-total">👥 {fmtDuration(rows.reduce((a, r) => a + Number(r.total_sec || 0), 0))} together</span>
+        </div>
       </div>
+      {view === 'desks' ? (
+        <DeskGrid
+          rows={rows}
+          userId={user.id}
+          getInfo={(r) => (r.user_id === user.id ? myInfo : presence[r.user_id])}
+          getLastSeen={(r) => (r.user_id === user.id ? new Date().toISOString() : seen[r.user_id])}
+          myName={rows.find((x) => x.user_id === user.id)?.display_name}
+          groupName={group.name}
+        />
+      ) : (
       <ol className="st-board compact">
         {rows.map((r) => {
           const isMe = r.user_id === user.id;
@@ -237,6 +263,7 @@ function GroupRoom({ group, onLeave, notify, pomodoro }) {
           );
         })}
       </ol>
+      )}
 
       <div className="st-chat-bar">
       <button className="ghost" onClick={() => setChatOpen((o) => !o)}>
