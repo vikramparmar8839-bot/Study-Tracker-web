@@ -1,81 +1,72 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, GraduationCap } from "lucide-react";
 import { getMonthStats, SESSION_SAVED_EVENT } from "../lib/api";
 import { getLocalDateKey } from "../utils";
+import {
+  MIN_YEAR, MONTHS, WEEKDAYS,
+  addDays, addMonths, dateToKey, daysBetween, fmt, keyOf, keyToDate, levelFor,
+} from "./calendarUtils";
+import { usePlans, useSubjectColors } from "./calendarStorage";
+import MonthPicker from "./MonthPicker";
+import DayDetails from "./DayDetails";
+import "./StudyCalendar.css";
 
-const MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const SUBJECT_COLORS = [
-  "var(--accent)",
-  "var(--green)",
-  "var(--amber)",
-  "var(--red)",
-  "var(--accent-light)",
-  "var(--faint)",
-];
-
-const pad = (n) => String(n).padStart(2, "0");
-const keyOf = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
-
-function fmt(sec) {
-  const min = Math.floor(sec / 60);
-  if (min < 1) return sec > 0 ? "<1m" : "0m";
-  const h = Math.floor(min / 60);
-  const mm = min % 60;
-  if (!h) return `${mm}m`;
-  return mm ? `${h}h ${mm}m` : `${h}h`;
-}
-
-// Same rule as the weekly chart: level 4 = daily goal reached
-function levelFor(minutes, goalMinutes) {
-  if (minutes <= 0) return 0;
-  const ratio = minutes / goalMinutes;
-  return ratio >= 1 ? 4 : ratio >= 0.5 ? 3 : ratio >= 0.25 ? 2 : 1;
-}
+const SWIPE_DISTANCE = 50;
+const NO_DAYS = {};
 
 export default function StudyCalendar({ settings }) {
   const goalMinutes = Math.max(1, Number(settings?.dailyStudyGoal) || 180);
   const todayKey = getLocalDateKey();
-  const now = new Date();
-  const curY = now.getFullYear();
-  const curM = now.getMonth();
+  const today = keyToDate(todayKey);
+  const curY = today.getFullYear();
+  const curM = today.getMonth();
+  const maxYear = curY + 2;
 
   const [view, setView] = useState({ y: curY, m: curM });
-  const [days, setDays] = useState({});
-  const [status, setStatus] = useState("loading"); // loading | ready | error
+  const [data, setData] = useState({ id: "", days: null, status: "loading" });
   const [selected, setSelected] = useState(todayKey);
+  const [filter, setFilter] = useState(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
-  const cache = useRef(new Map()); // past months never change, so keep them
+  const cache = useRef(new Map()); // past months rarely change, so keep them
   const requestId = useRef(0);
   const viewRef = useRef(view);
   viewRef.current = view;
+  const gridRef = useRef(null);
+  const focusPending = useRef(false);
+  const touch = useRef(null);
+
+  const { plans, addPlan, togglePlan, removePlan, saveFailed } = usePlans();
 
   const load = useCallback(async (y, m, force = false) => {
     const id = `${y}-${m}`;
-    const isCurrentMonth = y === new Date().getFullYear() && m === new Date().getMonth();
+    const now = keyToDate(getLocalDateKey());
+    const order = y * 12 + m - (now.getFullYear() * 12 + now.getMonth());
+    const req = ++requestId.current;
 
-    if (!force && !isCurrentMonth && cache.current.has(id)) {
-      requestId.current += 1;
-      setDays(cache.current.get(id));
-      setStatus("ready");
+    // future months have no study time yet, only plans
+    if (order > 0) {
+      setData({ id, days: {}, status: "ready" });
+      return;
+    }
+    if (!force && order < 0 && cache.current.has(id)) {
+      setData({ id, days: cache.current.get(id), status: "ready" });
       return;
     }
 
-    const req = ++requestId.current;
-    setStatus("loading");
+    // keep showing this month's data while it refreshes
+    setData((prev) =>
+      prev.id === id && prev.days ? prev : { id, days: null, status: "loading" }
+    );
     try {
-      const data = await getMonthStats(y, m + 1);
+      const days = await getMonthStats(y, m + 1);
       if (req !== requestId.current) return;
-      if (!isCurrentMonth) cache.current.set(id, data);
-      setDays(data);
-      setStatus("ready");
+      if (order < 0) cache.current.set(id, days);
+      setData({ id, days, status: "ready" });
     } catch (error) {
       if (req !== requestId.current) return;
       console.error(error);
-      setStatus("error");
+      setData((prev) => ({ id, days: prev.id === id ? prev.days : null, status: "error" }));
     }
   }, []);
 
@@ -93,239 +84,383 @@ export default function StudyCalendar({ settings }) {
     return () => window.removeEventListener(SESSION_SAVED_EVENT, onSaved);
   }, [load]);
 
+  useEffect(() => {
+    if (!sheetOpen) return undefined;
+    const onKey = (e) => e.key === "Escape" && setSheetOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [sheetOpen]);
+
+  const viewId = `${view.y}-${view.m}`;
+  const status = data.id === viewId ? data.status : "loading";
+  const days = (data.id === viewId && data.days) || NO_DAYS;
+  const hasData = data.id === viewId && data.days !== null;
   const isCurrentView = view.y === curY && view.m === curM;
 
-  function goTo(y, m) {
-    setView({ y, m });
-    setSelected(y === curY && m === curM ? todayKey : null);
-  }
-  function step(dir) {
-    const d = new Date(view.y, view.m + dir, 1);
-    if (d.getFullYear() > curY || (d.getFullYear() === curY && d.getMonth() > curM)) return;
-    goTo(d.getFullYear(), d.getMonth());
-  }
+  const monthSubjectNames = Object.values(days).flatMap((d) => Object.keys(d.subjects || {}));
+  const { colorOf, knownSubjects } = useSubjectColors(monthSubjectNames);
 
   const month = useMemo(() => {
     const dim = new Date(view.y, view.m + 1, 0).getDate();
     const offset = (new Date(view.y, view.m, 1).getDay() + 6) % 7; // Monday first
 
     const cells = [];
+    const totals = {};
     let totalSec = 0;
     let activeDays = 0;
+    let goalDays = 0;
     let elapsedDays = 0;
+    let lastStudied = null;
     let best = { sec: 0, day: 0 };
-    const subjectTotals = {};
 
     for (let d = 1; d <= dim; d++) {
       const key = keyOf(view.y, view.m, d);
       const future = key > todayKey;
-      const entry = days[key];
-      const sec = entry?.sec || 0;
+      const entry = future ? null : days[key];
+      const daySec = entry?.sec || 0;
+      const sec = filter ? Number(entry?.subjects?.[filter]) || 0 : daySec;
+      const subjects = Object.entries(entry?.subjects || {})
+        .filter(([, v]) => Number(v) > 0)
+        .sort((a, b) => b[1] - a[1]);
+
+      subjects.forEach(([name, v]) => {
+        totals[name] = (totals[name] || 0) + Number(v);
+      });
       if (!future) elapsedDays += 1;
+      if (daySec > 0) lastStudied = key;
       if (sec > 0) {
         totalSec += sec;
-        if (Math.floor(sec / 60) > 0) activeDays += 1;
+        activeDays += 1;
         if (sec > best.sec) best = { sec, day: d };
-        Object.entries(entry.subjects || {}).forEach(([name, v]) => {
-          subjectTotals[name] = (subjectTotals[name] || 0) + Number(v);
-        });
       }
+      const goalMet = Math.floor(daySec / 60) >= goalMinutes;
+      if (goalMet) goalDays += 1;
+
       cells.push({
         key,
         day: d,
         sec,
         future,
         isToday: key === todayKey,
-        level: future ? 0 : levelFor(Math.floor(sec / 60), goalMinutes),
+        level: levelFor(sec, goalMinutes),
+        goalMet: !filter && goalMet,
+        subjects: subjects.map(([name]) => name).filter((n) => !filter || n === filter),
       });
     }
 
-    const subjectList = Object.entries(subjectTotals).sort((a, b) => b[1] - a[1]);
-    const colorOf = {};
-    subjectList.forEach(([name], i) => {
-      colorOf[name] = SUBJECT_COLORS[i % SUBJECT_COLORS.length];
-    });
+    const subjectList = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+    return {
+      offset, cells, totalSec, activeDays, goalDays, elapsedDays, best, subjectList, lastStudied,
+    };
+  }, [days, view, todayKey, goalMinutes, filter]);
 
-    return { offset, cells, totalSec, activeDays, elapsedDays, best, subjectList, colorOf };
-  }, [days, view, todayKey, goalMinutes]);
+  // chosen day, otherwise today, otherwise the last studied day of the month
+  const inView = (key) => key?.startsWith(keyOf(view.y, view.m, 1).slice(0, 8));
+  const activeKey = inView(selected)
+    ? selected
+    : isCurrentView
+      ? todayKey
+      : month.lastStudied || keyOf(view.y, view.m, 1);
 
-  const selectedCell = month.cells.find((c) => c.key === selected) || null;
-  const selectedEntry = selectedCell ? days[selectedCell.key] : null;
-  const selectedDate = selectedCell
-    ? new Date(view.y, view.m, selectedCell.day).toLocaleDateString(undefined, {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-      })
-    : "";
-  const selectedPct = selectedCell
-    ? Math.min(100, Math.round((Math.floor(selectedCell.sec / 60) / goalMinutes) * 100))
-    : 0;
-  const selectedSubjects = selectedEntry
-    ? Object.entries(selectedEntry.subjects || {}).sort((a, b) => b[1] - a[1])
-    : [];
+  const nextExam = useMemo(() => {
+    const key = Object.keys(plans)
+      .filter((k) => k >= todayKey && plans[k].some((p) => p.type === "exam" && !p.done))
+      .sort()[0];
+    if (!key) return null;
+    const exam = plans[key].find((p) => p.type === "exam" && !p.done);
+    return { key, title: exam.title, inDays: daysBetween(todayKey, key) };
+  }, [plans, todayKey]);
+
+  const inRange = (y) => y >= MIN_YEAR && y <= maxYear;
+
+  function goTo(y, m) {
+    if (!inRange(y)) return;
+    setView({ y, m });
+    setSelected(y === curY && m === curM ? todayKey : null);
+    setSheetOpen(false);
+  }
+  function step(dir) {
+    const d = new Date(view.y, view.m + dir, 1);
+    goTo(d.getFullYear(), d.getMonth());
+  }
+  function selectDate(date) {
+    if (!inRange(date.getFullYear())) return false;
+    if (date.getFullYear() !== view.y || date.getMonth() !== view.m) {
+      setView({ y: date.getFullYear(), m: date.getMonth() });
+    }
+    setSelected(dateToKey(date));
+    return true;
+  }
+
+  // move keyboard focus after the new day has rendered
+  useEffect(() => {
+    if (!focusPending.current) return;
+    focusPending.current = false;
+    gridRef.current?.querySelector(`[data-key="${activeKey}"]`)?.focus();
+  });
+
+  function onGridKey(e) {
+    const key = e.target.dataset?.key;
+    if (!key || e.altKey || e.ctrlKey || e.metaKey) return;
+    const date = keyToDate(key);
+    const weekday = (date.getDay() + 6) % 7;
+    let next;
+    if (e.key === "ArrowLeft") next = addDays(date, -1);
+    else if (e.key === "ArrowRight") next = addDays(date, 1);
+    else if (e.key === "ArrowUp") next = addDays(date, -7);
+    else if (e.key === "ArrowDown") next = addDays(date, 7);
+    else if (e.key === "Home") next = addDays(date, -weekday);
+    else if (e.key === "End") next = addDays(date, 6 - weekday);
+    else if (e.key === "PageUp") next = addMonths(date, e.shiftKey ? -12 : -1);
+    else if (e.key === "PageDown") next = addMonths(date, e.shiftKey ? 12 : 1);
+    else if (e.key === "t" || e.key === "T") next = today;
+    else return;
+    e.preventDefault();
+    if (selectDate(next)) focusPending.current = true;
+  }
+
+  function onTouchStart(e) {
+    touch.current =
+      e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }
+  function onTouchEnd(e) {
+    const start = touch.current;
+    touch.current = null;
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    step(dx < 0 ? 1 : -1);
+  }
+
+  const show = (value) => (hasData ? value : "-");
+  const chips = [...month.subjectList];
+  if (filter && !chips.some(([name]) => name === filter)) chips.push([filter, 0]);
 
   return (
-    <div className="cal-page">
-      <div className="cal-top">
-        <div className="cal-title">
+    <div className="sc-page">
+      <header className="sc-top">
+        <div>
           <small>Study calendar</small>
-          <h2>
-            {MONTHS[view.m]} {view.y}
-          </h2>
+          <MonthPicker view={view} curY={curY} curM={curM} maxYear={maxYear} onPick={goTo} />
         </div>
-        <div className="cal-nav">
+        <div className="sc-nav">
           {!isCurrentView && (
-            <button type="button" className="cal-today-btn" onClick={() => goTo(curY, curM)}>
+            <button type="button" className="sc-btn" onClick={() => goTo(curY, curM)}>
               Today
             </button>
           )}
           <button
             type="button"
-            className="cal-icon-btn"
+            className="sc-icon-btn"
             onClick={() => step(-1)}
+            disabled={view.y === MIN_YEAR && view.m === 0}
             aria-label="Previous month"
           >
             <ChevronLeft size={18} />
           </button>
           <button
             type="button"
-            className={`cal-icon-btn ${isCurrentView ? "off" : ""}`}
+            className="sc-icon-btn"
             onClick={() => step(1)}
+            disabled={view.y === maxYear && view.m === 11}
             aria-label="Next month"
-            aria-disabled={isCurrentView}
           >
             <ChevronRight size={18} />
           </button>
         </div>
-      </div>
+      </header>
 
-      <div className="cal-metrics">
-        <div className="cal-metric">
-          <span>Month total</span>
-          <strong>{fmt(month.totalSec)}</strong>
+      {nextExam && (
+        <button
+          type="button"
+          className="sc-exam-banner"
+          onClick={() => {
+            if (selectDate(keyToDate(nextExam.key))) setSheetOpen(true);
+          }}
+        >
+          <GraduationCap size={18} />
+          <span>{nextExam.title}</span>
+          <b>
+            {nextExam.inDays === 0 ? "Today" : nextExam.inDays === 1 ? "Tomorrow" : `In ${nextExam.inDays} days`}
+          </b>
+        </button>
+      )}
+
+      <div className="sc-metrics">
+        <div className="panel sc-metric">
+          <span>{filter ? `${filter} total` : "Month total"}</span>
+          <strong>{show(fmt(month.totalSec))}</strong>
         </div>
-        <div className="cal-metric">
+        <div className="panel sc-metric">
           <span>Active days</span>
           <strong>
-            {month.activeDays}
+            {show(month.activeDays)}
             <em> / {month.elapsedDays}</em>
           </strong>
         </div>
-        <div className="cal-metric">
+        <div className="panel sc-metric">
+          <span>Goal days</span>
+          <strong>{show(month.goalDays)}</strong>
+        </div>
+        <div className="panel sc-metric">
           <span>Best day</span>
           <strong>
-            {month.best.sec ? fmt(month.best.sec) : "-"}
-            {month.best.day ? (
+            {show(month.best.sec ? fmt(month.best.sec) : "-")}
+            {hasData && month.best.day > 0 && (
               <em>
                 {" "}
                 {MONTHS[view.m].slice(0, 3)} {month.best.day}
               </em>
-            ) : null}
+            )}
           </strong>
         </div>
       </div>
 
-      <div className="panel cal-panel">
-        <div className="cal-grid cal-dow-row">
-          {WEEKDAYS.map((w) => (
-            <div key={w} className="cal-dow">
-              {w}
-            </div>
-          ))}
-        </div>
-
-        <div className={`cal-grid cal-days ${status === "loading" ? "is-loading" : ""}`}>
-          {Array.from({ length: month.offset }).map((_, i) => (
-            <div key={`gap-${i}`} className="cal-gap" />
-          ))}
-          {month.cells.map((c) => (
+      {chips.length > 0 && (
+        <div className="sc-filters" role="group" aria-label="Filter by subject">
+          <button type="button" aria-pressed={!filter} onClick={() => setFilter(null)}>
+            All subjects
+          </button>
+          {chips.map(([name, v]) => (
             <button
               type="button"
-              key={c.key}
-              className={[
-                "cal-cell",
-                `level-${c.level}`,
-                c.future ? "future" : "",
-                c.isToday ? "today" : "",
-                c.key === selected ? "selected" : "",
-              ].join(" ")}
-              onClick={() => !c.future && setSelected(c.key)}
-              aria-label={`${c.day} ${MONTHS[view.m]}: ${c.sec ? fmt(c.sec) : "no study"}`}
-              aria-pressed={c.key === selected}
-              tabIndex={c.future ? -1 : 0}
+              key={name}
+              aria-pressed={filter === name}
+              onClick={() => setFilter(filter === name ? null : name)}
             >
-              <span className="cal-num">{c.day}</span>
-              <span className="cal-time">{c.sec && !c.future ? fmt(c.sec) : ""}</span>
+              <i style={{ background: colorOf(name) }} />
+              {name} <b>{fmt(v)}</b>
             </button>
           ))}
         </div>
+      )}
 
-        {status === "error" && (
-          <div className="cal-error">
-            Couldn't load this month.{" "}
-            <button type="button" className="view-button" onClick={() => load(view.y, view.m, true)}>
-              Try again
-            </button>
-          </div>
-        )}
-
-        <div className="cal-legend">
-          <span>Less</span>
-          {[0, 1, 2, 3, 4].map((l) => (
-            <i key={l} className={`cal-swatch level-${l}`} />
-          ))}
-          <span>Goal reached ({fmt(goalMinutes * 60)})</span>
-        </div>
-      </div>
-
-      <div className="panel cal-detail">
-        {!selectedCell ? (
-          <p className="cal-muted">Select a day to see its breakdown.</p>
-        ) : (
-          <>
-            <div className="cal-detail-head">
-              <h3>{selectedDate}</h3>
-              <span className="cal-muted">
-                {selectedCell.sec ? `${fmt(selectedCell.sec)} · ${selectedPct}% of goal` : ""}
-              </span>
-            </div>
-            {selectedCell.sec ? (
-              <>
-                <div className="cal-bar big">
-                  <span style={{ width: `${selectedPct}%` }} />
-                </div>
-                {selectedSubjects.map(([name, v]) => (
-                  <div key={name} className="cal-subject-row">
-                    <span className="cal-muted">{name}</span>
-                    <div className="cal-bar">
-                      <span
-                        style={{
-                          width: `${Math.round((Number(v) / selectedCell.sec) * 100)}%`,
-                          background: month.colorOf[name],
-                        }}
-                      />
-                    </div>
-                    <span>{fmt(Number(v))}</span>
-                  </div>
-                ))}
-              </>
-            ) : (
-              <p className="cal-muted">No study logged this day.</p>
-            )}
-          </>
-        )}
-
-        {month.subjectList.length > 0 && (
-          <div className="cal-subject-chips">
-            {month.subjectList.map(([name, v]) => (
-              <span key={name} className="cal-chip">
-                <i style={{ background: month.colorOf[name] }} />
-                {name} <b>{fmt(v)}</b>
-              </span>
+      <div className="sc-layout">
+        <section
+          className="panel sc-calendar"
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+          onTouchCancel={() => (touch.current = null)}
+        >
+          <div className="sc-grid sc-weekdays" aria-hidden="true">
+            {WEEKDAYS.map((w) => (
+              <div key={w}>{w}</div>
             ))}
           </div>
-        )}
+
+          <div
+            ref={gridRef}
+            className={`sc-grid ${status === "loading" ? "is-loading" : ""}`}
+            role="group"
+            aria-label={`${MONTHS[view.m]} ${view.y}. Use arrow keys to move between days.`}
+            aria-busy={status === "loading"}
+            onKeyDown={onGridKey}
+          >
+            {Array.from({ length: month.offset }).map((_, i) => (
+              <div key={`gap-${i}`} />
+            ))}
+            {month.cells.map((c) => {
+              const dayPlans = plans[c.key] || [];
+              const hasExam = dayPlans.some((p) => p.type === "exam");
+              const openPlans = dayPlans.filter((p) => p.type === "study" && !p.done).length;
+              const label = [
+                `${c.day} ${MONTHS[view.m]}`,
+                c.future ? "" : !hasData ? "study time not loaded" : c.sec ? fmt(c.sec) : "no study",
+                c.goalMet ? "goal reached" : "",
+                ...dayPlans.map((p) => `${p.type === "exam" ? "exam" : "plan"}: ${p.title}`),
+              ].filter(Boolean).join(", ");
+
+              return (
+                <button
+                  type="button"
+                  key={c.key}
+                  data-key={c.key}
+                  className={[
+                    "sc-cell",
+                    `level-${c.level}`,
+                    c.future ? "future" : "",
+                    c.isToday ? "today" : "",
+                    c.key === activeKey ? "selected" : "",
+                    hasExam ? "exam" : "",
+                  ].join(" ")}
+                  onClick={() => {
+                    setSelected(c.key);
+                    setSheetOpen(true);
+                  }}
+                  aria-label={label}
+                  aria-pressed={c.key === activeKey}
+                  aria-current={c.isToday ? "date" : undefined}
+                  tabIndex={c.key === activeKey ? 0 : -1}
+                >
+                  <span className="sc-cell-top">
+                    <span className="sc-num">{c.day}</span>
+                    {hasExam ? (
+                      <GraduationCap className="sc-exam-icon" size={13} />
+                    ) : (
+                      c.goalMet && <Check className="sc-goal-icon" size={13} />
+                    )}
+                  </span>
+                  <span className="sc-time">{c.sec ? fmt(c.sec) : ""}</span>
+                  <span className="sc-dots">
+                    {c.subjects.slice(0, 3).map((name) => (
+                      <i key={name} style={{ background: colorOf(name) }} />
+                    ))}
+                    {openPlans > 0 && <i className="planned" />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {status === "error" && (
+            <div className="sc-error" role="alert">
+              Couldn't load this month.{" "}
+              <button type="button" className="view-button" onClick={() => load(view.y, view.m, true)}>
+                Try again
+              </button>
+            </div>
+          )}
+
+          <div className="sc-legend">
+            <span>Less</span>
+            {[0, 1, 2, 3, 4].map((l) => (
+              <i key={l} className={`level-${l}`} />
+            ))}
+            <span>
+              {fmt(goalMinutes * 60)}
+              {filter ? ` of ${filter}` : " goal"}
+            </span>
+            <span className="sc-legend-plan">
+              <i className="planned" /> Planned
+            </span>
+          </div>
+        </section>
+
+        {sheetOpen && <div className="sc-backdrop" onClick={() => setSheetOpen(false)} />}
+        <aside
+          className={`panel sc-detail ${sheetOpen ? "open" : ""}`}
+          aria-label="Day details"
+        >
+          <DayDetails
+            key={activeKey}
+            dateKey={activeKey}
+            todayKey={todayKey}
+            entry={days[activeKey]}
+            status={status}
+            goalMinutes={goalMinutes}
+            filter={filter}
+            colorOf={colorOf}
+            subjects={knownSubjects}
+            plans={plans[activeKey] || []}
+            saveFailed={saveFailed}
+            onAdd={(plan) => addPlan(activeKey, plan)}
+            onToggle={(id) => togglePlan(activeKey, id)}
+            onRemove={(id) => removePlan(activeKey, id)}
+            onStep={(dir) => selectDate(addDays(keyToDate(activeKey), dir))}
+            onClose={() => setSheetOpen(false)}
+          />
+        </aside>
       </div>
     </div>
   );
