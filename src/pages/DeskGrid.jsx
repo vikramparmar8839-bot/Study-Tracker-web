@@ -120,22 +120,14 @@ function Face({ state }) {
 
 function Scene({ state, id }) {
   const away = state === 'offline';
-  const invite = state === 'invite';
-  const empty = away || invite; // nobody at the desk: no person, paper, arms or lamp light
   const Hair = HAIR[hashId(id) % HAIR.length];
 
   return (
     <svg className={`dk-art dk-art-${state}`} viewBox="0 0 120 100" aria-hidden="true">
       {/* lamp light falling on the desk */}
-      {!empty && <path className="dk-cone" d="M99 50 L108 52 L118 66 L78 66 Z" />}
+      {!away && <path className="dk-cone" d="M99 50 L108 52 L118 66 L78 66 Z" />}
 
-      {invite ? (
-        /* an open spot: a dashed circle with a plus where the person would sit */
-        <g className="dk-plus">
-          <circle cx="48" cy="33" r="14" />
-          <path d="M48 26 V40 M41 33 H55" />
-        </g>
-      ) : away ? (
+      {away ? (
         /* nobody here: a wall clock above the empty desk */
         <g className="dk-clock">
           <circle cx="48" cy="33" r="14" />
@@ -156,7 +148,7 @@ function Scene({ state, id }) {
       )}
 
       {/* paper lying on the desk, with handwriting that draws itself while focusing */}
-      {!empty && (
+      {!away && (
         <g className="dk-sheet">
           <path className="dk-paper-bg" d="M35 66 L38 56 H58 L61 66 Z" />
           <path className="dk-paper" d="M35 66 L38 56 H58 L61 66 Z" />
@@ -167,7 +159,7 @@ function Scene({ state, id }) {
       )}
 
       {/* arms: left hand holds the paper, right hand writes (pen only while focusing) */}
-      {!empty && (
+      {!away && (
         <>
           <path d="M33 55.5 Q29 63 43 63.8" />
           <g className="dk-write">
@@ -210,46 +202,49 @@ function Scene({ state, id }) {
   );
 }
 
-/* study-room furniture that fills the empty side of the room when the group is small */
-function Decor({ height }) {
+/* study-room furniture at the right end of the room: a window, a picture and a plant.
+   The floor under it is a plain element (not part of the drawing), styled exactly like the desks' floor,
+   so the two join into one unbroken line at exactly the same height. */
+function Decor({ floorY }) {
+  const h = floorY || 140;
   return (
-    <svg className="dk-decor" viewBox="0 0 240 186" style={{ height }} aria-hidden="true">
-      <defs>
-        <linearGradient id="dkFloorFade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.06" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      {/* window onto a night sky */}
-      <rect className="dk-night" x="23" y="15" width="98" height="78" rx="4" />
-      <path className="dk-moon" d="M104 24 A10 10 0 1 0 110 42 A8 8 0 1 1 104 24 Z" />
-      <circle className="dk-star" cx="40" cy="28" r="1.4" />
-      <circle className="dk-star" cx="58" cy="42" r="1.2" style={{ animationDelay: '0.9s' }} />
-      <circle className="dk-star" cx="86" cy="72" r="1.4" style={{ animationDelay: '1.8s' }} />
-      <circle className="dk-star" cx="108" cy="62" r="1.2" style={{ animationDelay: '0.4s' }} />
-      <rect x="20" y="12" width="104" height="84" rx="6" />
-      <path d="M72 12 V96 M20 54 H124 M14 100 H130" />
-      {/* picture on the wall */}
-      <rect x="150" y="22" width="48" height="36" rx="3" />
-      <circle cx="186" cy="33" r="3.2" />
-      <path d="M156 52 L168 40 L176 47 L184 38 L192 52" />
-      {/* plant */}
-      <path className="dk-leaf" d="M190 150 C176 130 178 112 190 100 C202 112 204 130 190 150 Z" />
-      <path className="dk-leaf" d="M190 150 C170 146 160 134 160 120 C176 122 188 134 190 150 Z" />
-      <path className="dk-leaf" d="M190 150 C210 146 220 134 220 120 C204 122 192 134 190 150 Z" />
-      <path className="dk-pot" d="M176 150 H204 L200 184 H180 Z" />
-      {/* the floor carries on under the furniture */}
-      <rect className="dk-floor-band" x="-14" y="184" width="260" height="150" />
-      <path className="dk-floor-line" d="M-14 184 H246" />
-    </svg>
+    <div className="dk-decor-wrap">
+      <svg className="dk-decor" viewBox="0 0 240 184" style={{ height: h, width: (h * 240) / 184 }} aria-hidden="true">
+        {/* window onto a night sky */}
+        <rect className="dk-night" x="23" y="15" width="98" height="78" rx="4" />
+        <path className="dk-moon" d="M104 24 A10 10 0 1 0 110 42 A8 8 0 1 1 104 24 Z" />
+        <circle className="dk-star" cx="40" cy="28" r="1.4" />
+        <circle className="dk-star" cx="58" cy="42" r="1.2" style={{ animationDelay: '0.9s' }} />
+        <circle className="dk-star" cx="86" cy="72" r="1.4" style={{ animationDelay: '1.8s' }} />
+        <circle className="dk-star" cx="108" cy="62" r="1.2" style={{ animationDelay: '0.4s' }} />
+        <rect x="20" y="12" width="104" height="84" rx="6" />
+        <path d="M72 12 V96 M20 54 H124 M14 100 H130" />
+        {/* picture on the wall */}
+        <rect x="150" y="22" width="48" height="36" rx="3" />
+        <circle cx="186" cy="33" r="3.2" />
+        <path d="M156 52 L168 40 L176 47 L184 38 L192 52" />
+        {/* plant */}
+        <path className="dk-leaf" d="M190 150 C176 130 178 112 190 100 C202 112 204 130 190 150 Z" />
+        <path className="dk-leaf" d="M190 150 C170 146 160 134 160 120 C176 122 188 134 190 150 Z" />
+        <path className="dk-leaf" d="M190 150 C210 146 220 134 220 120 C204 122 192 134 190 150 Z" />
+        <path className="dk-pot" d="M176 150 H204 L200 184 H180 Z" />
+      </svg>
+      <div className="dk-floor dk-floor-decor" style={{ top: h }} aria-hidden="true" />
+    </div>
   );
 }
 
 /* must match .dk-grid in desk-grid.css */
-const MIN_W = 140;
+const MIN_W = 156;
 const GAP = 12;
 const DECOR_W = 210; // widest the furniture gets (it scales with the desks)
-const MAX_INVITE_MEMBERS = 5; // the "empty desk" invite tile only shows for small groups
+const DECOR_MIN_STAGE = 720; // narrower than this there is no room for the furniture
+
+/* how many desks fit in one row of a room whose inner width is stageWidth (the furniture takes its share) */
+export function deskColumns(stageWidth) {
+  const gridWidth = stageWidth >= DECOR_MIN_STAGE ? stageWidth - DECOR_W - GAP : stageWidth;
+  return Math.max(1, Math.floor((gridWidth + GAP) / (MIN_W + GAP)));
+}
 
 /**
  * Desk view of a group: one tile per member, standing in a little study room.
@@ -257,12 +252,11 @@ const MAX_INVITE_MEMBERS = 5; // the "empty desk" invite tile only shows for sma
  *
  * getInfo(row)     -> live status object for that member (or undefined)
  * getLastSeen(row) -> last-seen ISO string for that member
- * onInvite         -> optional: when given, small groups get an empty "invite a friend" desk
- * inviteText       -> optional: text for the invite button (e.g. "Code copied")
  *
- * Small group: the desks grow bigger and a window + plant fill the rest of the room.
+ * Every group gets the same room: the window, picture and plant stand at the right end, the desks use the rest.
+ * Few members: the desks grow to fill the row. Many members: they fill it and wrap onto more rows.
  */
-export default function DeskGrid({ rows, userId, getInfo, getLastSeen, myName, groupName, onInvite, inviteText }) {
+export default function DeskGrid({ rows, userId, getInfo, getLastSeen, myName, groupName }) {
   const stageRef = useRef(null);
   const [width, setWidth] = useState(0);
   const [floorY, setFloorY] = useState(0); // distance from the top of the room to the floor line the desks stand on
@@ -280,18 +274,20 @@ export default function DeskGrid({ rows, userId, getInfo, getLastSeen, myName, g
   useLayoutEffect(() => {
     const stage = stageRef.current;
     const floor = stage && stage.querySelector('.dk-floor');
-    if (floor) setFloorY(Math.round(floor.getBoundingClientRect().top - stage.getBoundingClientRect().top));
+    if (!floor) return;
+    const y = floor.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+    setFloorY((prev) => (Math.abs(prev - y) < 0.2 ? prev : y));
   });
 
-  const cols = Math.max(1, Math.floor((width + GAP) / (MIN_W + GAP))); // desks that fit in one row
-  const showInvite = !!onInvite && rows.length < MAX_INVITE_MEMBERS && cols > rows.length;
-  const items = rows.length + (showInvite ? 1 : 0);
-  const spacious = width > 600 && width - DECOR_W - GAP >= items * MIN_W + (items - 1) * GAP;
+  const showDecor = width >= DECOR_MIN_STAGE; // enough room for the window and plant
+  const cols = deskColumns(width); // desks that fit in one row (beside the furniture)
+  const items = rows.length;
+  const stretch = items > 0 && items < cols; // fewer desks than fit: let them grow to fill the row
 
   return (
-    <div className={`dk-room${spacious ? ' has-decor' : ''}`}>
+    <div className={`dk-room${showDecor ? ' has-decor' : ''}`}>
       <div className="dk-stage" ref={stageRef}>
-        <ul className={`dk-grid${spacious ? ' dk-spacious' : ''}`} style={spacious ? { '--dk-n': items } : undefined}>
+        <ul className={`dk-grid${stretch ? ' dk-stretch' : ''}`} style={stretch ? { '--dk-n': items } : undefined}>
           {rows.map((r) => {
             const isMe = r.user_id === userId;
             const info = getInfo(r);
@@ -346,25 +342,9 @@ export default function DeskGrid({ rows, userId, getInfo, getLastSeen, myName, g
               </li>
             );
           })}
-
-          {showInvite && (
-            <li className="dk-tile invite">
-              <div className="dk-scene">
-                <Scene state="invite" id="invite" />
-              </div>
-              <div className="dk-floor" aria-hidden="true" />
-              <span className="dk-who">
-                <strong className="dk-name">Empty desk</strong>
-              </span>
-              <span className="dk-sub">Room for one more</span>
-              <button type="button" className="dk-invite-btn" onClick={onInvite}>
-                {inviteText || '+ Invite a friend'}
-              </button>
-            </li>
-          )}
         </ul>
 
-        {spacious && <Decor height={floorY || 140} />}
+        {showDecor && <Decor floorY={floorY} />}
       </div>
     </div>
   );

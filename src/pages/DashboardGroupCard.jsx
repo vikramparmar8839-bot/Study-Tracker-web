@@ -9,7 +9,7 @@ import { useGroupChat } from '../hooks/useGroupChat';
 import { RankBadge, MemberStatus } from './Groups';
 import { Avatar } from './Avatar';
 import { NudgeButton } from './Nudge';
-import DeskGrid from './DeskGrid';
+import DeskGrid, { deskColumns } from './DeskGrid';
 
 const VISIBLE = 3;
 
@@ -51,10 +51,6 @@ function pickVisible(rows, meId, count = VISIBLE) {
   return me ? [...rows.slice(0, count - 1), me] : top;
 }
 
-/* desk tiles are at least this wide with this gap (must match .dk-grid in desk-grid.css) */
-const DESK_MIN = 140;
-const DESK_GAP = 12;
-
 /* compact ranking + live status for ONE group */
 function GroupBody({ group, notify, onOpen, switcher }) {
   const { user } = useAuth();
@@ -75,28 +71,12 @@ function GroupBody({ group, notify, onOpen, switcher }) {
   useEffect(() => {
     const el = deskRef.current;
     if (view !== 'desks' || !el) return undefined;
-    const measure = () =>
-      setDeskCols(Math.max(1, Math.floor((el.clientWidth + DESK_GAP) / (DESK_MIN + DESK_GAP))));
+    const measure = () => setDeskCols(deskColumns(el.clientWidth - 14)); // 14 = the room's own padding + border
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
   }, [view]);
-
-  /* the empty "invite a friend" desk: copy the group's invite code, or open the Groups page if there is none on hand */
-  const [inviteMsg, setInviteMsg] = useState('');
-  const invite = async () => {
-    const code = group.invite_code || group.code;
-    if (code && navigator.clipboard) {
-      try {
-        await navigator.clipboard.writeText(code);
-        setInviteMsg('Code copied ✓');
-        setTimeout(() => setInviteMsg(''), 2500);
-        return;
-      } catch { /* clipboard blocked: fall through to the Groups page */ }
-    }
-    onOpen?.();
-  };
 
   const changeView = (v) => {
     setView(v);
@@ -190,8 +170,6 @@ function GroupBody({ group, notify, onOpen, switcher }) {
             getLastSeen={(r) => (r.user_id === user.id ? new Date().toISOString() : seen[r.user_id])}
             myName={rows.find((x) => x.user_id === user.id)?.display_name}
             groupName={group.name}
-            onInvite={invite}
-            inviteText={inviteMsg}
           />
         </div>
       ) : (
