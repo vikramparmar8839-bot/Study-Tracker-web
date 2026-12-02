@@ -213,6 +213,17 @@
 .dk-tile.break .dk-sub,
 .dk-tile.online .dk-sub { color: #8ce8ba; }
 
+/* live status ("Focusing · Subject · 59:58"): wrap instead of cutting the running timer off with an ellipsis */
+.dk-tile.focus .dk-sub,
+.dk-tile.break .dk-sub {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+  font-size: 0.68rem;
+}
+
 /* ---- Nudge popup inside a tile ----
    Nudge.jsx sets its position with inline styles, so these overrides need !important.
    The wrapper becomes static so the popup lines up with the whole tile, then opens just below it. */
