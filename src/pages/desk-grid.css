@@ -42,30 +42,25 @@
   gap: 2px;
   padding: 16px 10px 12px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  /* no box: the desk stands straight on the room floor */
+  background: transparent;
+  border: 1px solid transparent;
   text-align: center;
   min-width: 0;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  isolation: isolate;
+  --dk-bleed: 17px; /* tile padding + border + half the grid gap: the floor line reaches the middle of the gap */
+  transition: background-color 0.2s ease;
 }
-.dk-tile:hover { background: rgba(255, 255, 255, 0.055); }
 /* the tile you are using (e.g. the Nudge popup is open) rises above its neighbours */
 .dk-tile:hover,
 .dk-tile:focus-within { z-index: 30; }
-.dk-tile.me {
-  background: rgba(124, 124, 255, 0.12);
-  border-color: rgba(124, 124, 255, 0.35);
-}
 
-/* focusing tiles get a soft glow so they stand out in the room */
-.dk-tile.focus {
-  border-color: rgba(255, 180, 84, 0.4);
-  background: radial-gradient(120% 90% at 50% 0%, rgba(255, 180, 84, 0.15), rgba(255, 255, 255, 0.03));
-}
-.dk-tile.break {
-  border-color: rgba(95, 211, 154, 0.35);
-  background: radial-gradient(120% 90% at 50% 0%, rgba(95, 211, 154, 0.12), rgba(255, 255, 255, 0.03));
-}
+/* the state shows as a soft coloured glow behind the desk: indigo = you, orange = focusing, green = on break
+   (focus and break come after "you", so they win while you study) */
+.dk-tile.me    { background: radial-gradient(75% 52% at 50% 30%, rgba(124, 124, 255, 0.2), transparent 72%); }
+.dk-tile.focus { background: radial-gradient(75% 52% at 50% 30%, rgba(255, 180, 84, 0.24), transparent 72%); }
+.dk-tile.break { background: radial-gradient(75% 52% at 50% 30%, rgba(95, 211, 154, 0.2), transparent 72%); }
+.dk-tile:hover { background-color: rgba(255, 255, 255, 0.035); }
 /* dim the content of offline tiles, but NOT the tile itself: opacity on the tile would also fade the Nudge popup */
 .dk-tile.offline .dk-scene,
 .dk-tile.offline .dk-who,
@@ -92,9 +87,12 @@
 .dk-scene {
   position: relative;
   isolation: isolate; /* keeps the drawing inside the tile so it can never paint over a popup */
-  width: 120px;
-  height: 100px;
+  width: 100%;
+  max-width: 120px;
+  aspect-ratio: 6 / 5;
 }
+/* a small group gets bigger desks */
+.dk-grid.dk-spacious .dk-scene { max-width: 168px; }
 .dk-art {
   width: 100%;
   height: 100%;
@@ -252,7 +250,7 @@
   top: auto !important; bottom: calc(100% + 8px) !important;
 }
 .dk-tile[data-vert="over"] .st-nudge > [role="dialog"] {
-  top: 0 !important; bottom: auto !important;
+  top: var(--dk-shift, 0px) !important; bottom: auto !important;
 }
 .dk-tile[data-align="left"] .st-nudge > [role="dialog"] {
   left: 0 !important; right: auto !important; transform: none;
@@ -271,4 +269,89 @@
 @media (max-width: 600px) {
   .dk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .dk-tile { padding: 14px 8px 10px; }
+}
+
+
+/* ---------- study room (backdrop for the desks) ---------- */
+.dk-room {
+  position: relative;
+  padding: 14px 6px 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.025); /* the wall */
+}
+
+/* the floor: a line right under every desk (the desk legs stand on it) and a soft shade fading down from it */
+.dk-floor {
+  position: relative;
+  align-self: stretch;
+  height: 1px;
+  margin: 0 calc(-1 * var(--dk-bleed));
+  background: rgba(255, 255, 255, 0.14);
+}
+.dk-floor::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1px;
+  height: 100px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.dk-stage { display: flex; align-items: stretch; gap: 12px; }
+.dk-stage .dk-grid { flex: 1 1 0; min-width: 0; }
+
+/* small group: bigger desks, spread out across the space left of the furniture */
+.dk-grid.dk-spacious {
+  grid-template-columns: repeat(var(--dk-n), minmax(140px, 1fr));
+}
+
+.dk-decor {
+  flex: none;
+  width: auto; /* height is set from the floor line, so the plant stands exactly on it */
+  align-self: flex-start;
+  pointer-events: none;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.dk-decor .dk-night { fill: rgba(143, 147, 255, 0.08); stroke: none; }
+.dk-decor .dk-moon { fill: rgba(255, 235, 180, 0.55); stroke: none; }
+.dk-decor .dk-star { fill: rgba(255, 255, 255, 0.6); stroke: none; animation: dk-twinkle 3s ease-in-out infinite; }
+.dk-decor .dk-leaf { stroke: rgba(95, 211, 154, 0.5); fill: rgba(95, 211, 154, 0.08); }
+.dk-decor .dk-pot { fill: rgba(255, 255, 255, 0.07); }
+.dk-decor .dk-floor-line { stroke: rgba(255, 255, 255, 0.14); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.dk-decor .dk-floor-band { fill: url(#dkFloorFade); stroke: none; }
+@keyframes dk-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.9; } }
+@media (prefers-reduced-motion: reduce) { .dk-decor .dk-star { animation: none; } }
+
+/* ---------- the open desk: invite a friend ---------- */
+.dk-tile.invite { --c: rgba(180, 183, 255, 0.65); }
+.dk-art-invite { stroke-dasharray: 3 4; }
+.dk-tile.invite .dk-name { color: rgba(255, 255, 255, 0.7); }
+.dk-tile.invite .dk-sub { color: rgba(255, 255, 255, 0.5); }
+.dk-invite-btn {
+  margin-top: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(180, 183, 255, 0.5);
+  background: rgba(124, 124, 255, 0.14);
+  color: #dfe0ff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: none;
+}
+.dk-invite-btn:hover { background: rgba(124, 124, 255, 0.26); }
+
+@media (max-width: 600px) {
+  .dk-room { padding: 12px 6px 14px; }
+  .dk-tile { --dk-bleed: 14px; }
+  .dk-decor { display: none; }
 }

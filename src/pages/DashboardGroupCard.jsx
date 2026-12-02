@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { listMyGroups, groupLeaderboard } from '../lib/api';
 import { useGroupPresence } from '../hooks/useGroupPresence';
@@ -9,6 +9,7 @@ import { useGroupChat } from '../hooks/useGroupChat';
 import { RankBadge, MemberStatus } from './Groups';
 import { Avatar } from './Avatar';
 import { NudgeButton } from './Nudge';
+import DeskGrid from './DeskGrid';
 
 const VISIBLE = 3;
 
@@ -42,13 +43,17 @@ function gapMessage(rows, meId) {
   return `${fmtDuration(behind)} behind ${next.display_name}. One focus session closes the gap.`;
 }
 
-/* top 3, or top 2 plus me when I'm ranked lower */
-function pickVisible(rows, meId) {
-  const top = rows.slice(0, VISIBLE);
+/* the top N, or the top N-1 plus me when I'm ranked lower (N = 3 in the list, one full row of desks in the desk view) */
+function pickVisible(rows, meId, count = VISIBLE) {
+  const top = rows.slice(0, count);
   if (top.some((r) => r.user_id === meId)) return top;
   const me = rows.find((r) => r.user_id === meId);
-  return me ? [...rows.slice(0, VISIBLE - 1), me] : top;
+  return me ? [...rows.slice(0, count - 1), me] : top;
 }
+
+/* desk tiles are at least this wide with this gap (must match .dk-grid in desk-grid.css) */
+const DESK_MIN = 140;
+const DESK_GAP = 12;
 
 /* compact ranking + live status for ONE group */
 function GroupBody({ group, notify, onOpen, switcher }) {
@@ -60,6 +65,43 @@ function GroupBody({ group, notify, onOpen, switcher }) {
   /* chat right inside the dashboard card (same chat as the Study Groups page) */
   const [chatOpen, setChatOpen] = useState(false);
   const [expanded, setExpanded] = useState(false); // show every member right here
+  const [view, setView] = useState(() => {
+    try { return localStorage.getItem('st-group-view') === 'desks' ? 'desks' : 'list'; } catch { return 'list'; }
+  });
+  /* how many desk tiles fit side by side in this card: the desk view shows that many members,
+     so the row is filled instead of leaving empty space on the right */
+  const deskRef = useRef(null);
+  const [deskCols, setDeskCols] = useState(VISIBLE);
+  useEffect(() => {
+    const el = deskRef.current;
+    if (view !== 'desks' || !el) return undefined;
+    const measure = () =>
+      setDeskCols(Math.max(1, Math.floor((el.clientWidth + DESK_GAP) / (DESK_MIN + DESK_GAP))));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [view]);
+
+  /* the empty "invite a friend" desk: copy the group's invite code, or open the Groups page if there is none on hand */
+  const [inviteMsg, setInviteMsg] = useState('');
+  const invite = async () => {
+    const code = group.invite_code || group.code;
+    if (code && navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(code);
+        setInviteMsg('Code copied ✓');
+        setTimeout(() => setInviteMsg(''), 2500);
+        return;
+      } catch { /* clipboard blocked: fall through to the Groups page */ }
+    }
+    onOpen?.();
+  };
+
+  const changeView = (v) => {
+    setView(v);
+    try { localStorage.setItem('st-group-view', v); } catch { /* private mode: just don't remember it */ }
+  };
   const chat = useGroupChat(group.id);
   const unread = notify?.unread?.[group.id] || 0;
   const newestAt = chat.messages.length ? chat.messages[chat.messages.length - 1].created_at : null;
@@ -92,15 +134,33 @@ function GroupBody({ group, notify, onOpen, switcher }) {
   }, [focusingKey, loadBoard]);
 
   const total = rows.reduce((a, r) => a + Number(r.total_sec || 0), 0);
-  const shown = expanded ? rows : pickVisible(rows, user.id);
-  const hidden = rows.length - VISIBLE; // members beyond the compact view
+  // list view: 3 members. Desk view: one full row of desks (2 rows on a phone, where there are only 2 columns)
+  const compactCount = view === 'desks' ? (deskCols <= 2 ? deskCols * 2 : deskCols) : VISIBLE;
+  const shown = expanded ? rows : pickVisible(rows, user.id, compactCount);
+  const hidden = rows.length - compactCount; // members beyond the compact view
 
   return (
     <>
       {/* one row: group switcher (or the group's name) on the left, weekly total on the right */}
       <div className="st-week-head" style={{ margin: '0 0 12px' }}>
         {switcher || <h4 style={{ margin: 0 }}>{group.name}</h4>}
-        <span className="st-total">👥 {fmtDuration(total)} together this week</span>
+        <div className="st-week-tools">
+          <span className="st-total">👥 {fmtDuration(total)} together this week</span>
+          <div className="st-view-toggle" role="tablist" aria-label="Group view">
+            {['list', 'desks'].map((v) => (
+              <button
+                key={v}
+                type="button"
+                role="tab"
+                aria-selected={view === v}
+                className={view === v ? 'active' : ''}
+                onClick={() => changeView(v)}
+              >
+                {v === 'list' ? 'List' : 'Desks'}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {rows.length > 0 && (
@@ -121,36 +181,51 @@ function GroupBody({ group, notify, onOpen, switcher }) {
         </p>
       )}
 
-      <ol className="st-board compact">
-        {shown.map((r) => {
-          const isMe = r.user_id === user.id;
-          const info = presence[r.user_id];
-          const lastSeen = isMe ? new Date().toISOString() : seen[r.user_id];
-          const active = info && info.state !== 'idle';
-          const online = lastSeenInfo(lastSeen)?.online;
-          const ring = active ? info.state : online ? 'online' : 'offline';
-          return (
-            <li key={r.user_id} className={isMe || r.is_me ? 'me' : ''}>
-              <RankBadge rank={r.rank} totalSec={Number(r.total_sec)} />
-              <Avatar name={r.display_name} id={r.user_id} status={ring} />
-              <span className="st-who">
-                <strong>{r.display_name}{isMe && ' (you)'}</strong>
-                {/* compact view: chip only when studying or online. Expanded: "Last seen" too */}
-                {(active || online || expanded) && <MemberStatus info={info} lastSeen={lastSeen} />}
-              </span>
-              <span className="st-time">{fmtDuration(Number(r.total_sec))}</span>
-              {!isMe && (
-                <NudgeButton
-                  toId={r.user_id}
-                  toName={r.display_name}
-                  myName={rows.find((x) => x.user_id === user.id)?.display_name}
-                  groupName={group.name}
-                />
-              )}
-            </li>
-          );
-        })}
-      </ol>
+      {view === 'desks' ? (
+        <div ref={deskRef}>
+          <DeskGrid
+            rows={shown}
+            userId={user.id}
+            getInfo={(r) => presence[r.user_id]}
+            getLastSeen={(r) => (r.user_id === user.id ? new Date().toISOString() : seen[r.user_id])}
+            myName={rows.find((x) => x.user_id === user.id)?.display_name}
+            groupName={group.name}
+            onInvite={invite}
+            inviteText={inviteMsg}
+          />
+        </div>
+      ) : (
+        <ol className="st-board compact">
+          {shown.map((r) => {
+            const isMe = r.user_id === user.id;
+            const info = presence[r.user_id];
+            const lastSeen = isMe ? new Date().toISOString() : seen[r.user_id];
+            const active = info && info.state !== 'idle';
+            const online = lastSeenInfo(lastSeen)?.online;
+            const ring = active ? info.state : online ? 'online' : 'offline';
+            return (
+              <li key={r.user_id} className={isMe || r.is_me ? 'me' : ''}>
+                <RankBadge rank={r.rank} totalSec={Number(r.total_sec)} />
+                <Avatar name={r.display_name} id={r.user_id} status={ring} />
+                <span className="st-who">
+                  <strong>{r.display_name}{isMe && ' (you)'}</strong>
+                  {/* compact view: chip only when studying or online. Expanded: "Last seen" too */}
+                  {(active || online || expanded) && <MemberStatus info={info} lastSeen={lastSeen} />}
+                </span>
+                <span className="st-time">{fmtDuration(Number(r.total_sec))}</span>
+                {!isMe && (
+                  <NudgeButton
+                    toId={r.user_id}
+                    toName={r.display_name}
+                    myName={rows.find((x) => x.user_id === user.id)?.display_name}
+                    groupName={group.name}
+                  />
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      )}
       {rows.length === 0 && <p className="st-muted">No study time in this group yet.</p>}
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>

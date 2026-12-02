@@ -1,3 +1,4 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { NudgeButton } from './Nudge';
 import { fmtDuration } from './Leaderboard';
 import { lastSeenInfo } from '../hooks/useLastSeen';
@@ -8,25 +9,51 @@ const clock = (sec) =>
 
 const MEDALS = { 1: '🥇', 2: '🥈', 3: '🥉' };
 
-/* The Nudge popup is ~260px wide but a tile is only ~140px. Just before it opens, work out whether
-   it fits centred under the tile or must line up with the tile's left or right edge instead,
-   so it never runs off the card or under the sidebar, and flips up or over the tile when the screen is short. (CSS reads the data-align value.) */
+/* The Nudge popup is ~260px wide but a tile is only ~140px, so it has to be placed by hand (CSS reads
+   data-align and data-vert). It must stay inside the CARD that holds the desks (.panel or .st-group),
+   because that card clips anything sticking out of it: below the tile if it fits, else above, else over the tile.
+   It is placed once on click with a guess, then again when the popup is on screen and can be measured. */
 const POPUP_W = 260;
-const POPUP_H = 220; // roughly how tall the popup is
-const alignPopup = (e) => {
-  const tile = e.currentTarget;
-  const area = (tile.closest('.st-group') || tile.parentElement).getBoundingClientRect();
+const POPUP_H = 220; // first guess at the popup height, replaced by the real height once it is open
+
+const placePopup = (tile, popupH) => {
+  const clip = (tile.closest('.panel, .st-group') || tile.parentElement).getBoundingClientRect();
+  const b = {
+    top: Math.max(clip.top, 0),
+    bottom: Math.min(clip.bottom, window.innerHeight),
+    left: Math.max(clip.left, 0),
+    right: Math.min(clip.right, window.innerWidth),
+  };
   const r = tile.getBoundingClientRect();
-  const lo = Math.max(area.left, 0) + 8;
-  const hi = Math.min(area.right, window.innerWidth) - 8;
+
+  // horizontal: centred under the tile, or lined up with the tile's left / right edge
   const mid = r.left + r.width / 2;
   tile.dataset.align =
-    mid - POPUP_W / 2 < lo ? 'left' : mid + POPUP_W / 2 > hi ? 'right' : 'center';
+    mid - POPUP_W / 2 < b.left + 8 ? 'left' : mid + POPUP_W / 2 > b.right - 8 ? 'right' : 'center';
 
-  // vertical: below the tile if it fits on screen, else above it, else on top of the tile
-  const below = window.innerHeight - r.bottom - 8;
-  const above = r.top - 8;
-  tile.dataset.vert = below >= POPUP_H ? 'down' : above >= POPUP_H ? 'up' : 'over';
+  // vertical
+  const below = b.bottom - r.bottom - 8;
+  const above = r.top - b.top - 8;
+  const vert = below >= popupH ? 'down' : above >= popupH ? 'up' : 'over';
+  tile.dataset.vert = vert;
+
+  // over the tile and still too tall for the card: slide it up just enough to stay inside
+  if (vert === 'over') {
+    const maxShift = b.bottom - 8 - (r.top + popupH);
+    const minShift = b.top + 8 - r.top;
+    tile.style.setProperty('--dk-shift', `${Math.max(Math.min(0, maxShift), minShift)}px`);
+  } else {
+    tile.style.removeProperty('--dk-shift');
+  }
+};
+
+const alignPopup = (e) => {
+  const tile = e.currentTarget;
+  placePopup(tile, POPUP_H);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const dlg = tile.querySelector('[role="dialog"]');
+    if (dlg) placePopup(tile, dlg.offsetHeight + 12);
+  }));
 };
 
 /* ---------- line-art person at a desk ----------
@@ -93,14 +120,22 @@ function Face({ state }) {
 
 function Scene({ state, id }) {
   const away = state === 'offline';
+  const invite = state === 'invite';
+  const empty = away || invite; // nobody at the desk: no person, paper, arms or lamp light
   const Hair = HAIR[hashId(id) % HAIR.length];
 
   return (
     <svg className={`dk-art dk-art-${state}`} viewBox="0 0 120 100" aria-hidden="true">
       {/* lamp light falling on the desk */}
-      {!away && <path className="dk-cone" d="M99 50 L108 52 L118 66 L78 66 Z" />}
+      {!empty && <path className="dk-cone" d="M99 50 L108 52 L118 66 L78 66 Z" />}
 
-      {away ? (
+      {invite ? (
+        /* an open spot: a dashed circle with a plus where the person would sit */
+        <g className="dk-plus">
+          <circle cx="48" cy="33" r="14" />
+          <path d="M48 26 V40 M41 33 H55" />
+        </g>
+      ) : away ? (
         /* nobody here: a wall clock above the empty desk */
         <g className="dk-clock">
           <circle cx="48" cy="33" r="14" />
@@ -121,7 +156,7 @@ function Scene({ state, id }) {
       )}
 
       {/* paper lying on the desk, with handwriting that draws itself while focusing */}
-      {!away && (
+      {!empty && (
         <g className="dk-sheet">
           <path className="dk-paper-bg" d="M35 66 L38 56 H58 L61 66 Z" />
           <path className="dk-paper" d="M35 66 L38 56 H58 L61 66 Z" />
@@ -132,7 +167,7 @@ function Scene({ state, id }) {
       )}
 
       {/* arms: left hand holds the paper, right hand writes (pen only while focusing) */}
-      {!away && (
+      {!empty && (
         <>
           <path d="M33 55.5 Q29 63 43 63.8" />
           <g className="dk-write">
@@ -175,69 +210,162 @@ function Scene({ state, id }) {
   );
 }
 
+/* study-room furniture that fills the empty side of the room when the group is small */
+function Decor({ height }) {
+  return (
+    <svg className="dk-decor" viewBox="0 0 240 186" style={{ height }} aria-hidden="true">
+      <defs>
+        <linearGradient id="dkFloorFade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.06" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {/* window onto a night sky */}
+      <rect className="dk-night" x="23" y="15" width="98" height="78" rx="4" />
+      <path className="dk-moon" d="M104 24 A10 10 0 1 0 110 42 A8 8 0 1 1 104 24 Z" />
+      <circle className="dk-star" cx="40" cy="28" r="1.4" />
+      <circle className="dk-star" cx="58" cy="42" r="1.2" style={{ animationDelay: '0.9s' }} />
+      <circle className="dk-star" cx="86" cy="72" r="1.4" style={{ animationDelay: '1.8s' }} />
+      <circle className="dk-star" cx="108" cy="62" r="1.2" style={{ animationDelay: '0.4s' }} />
+      <rect x="20" y="12" width="104" height="84" rx="6" />
+      <path d="M72 12 V96 M20 54 H124 M14 100 H130" />
+      {/* picture on the wall */}
+      <rect x="150" y="22" width="48" height="36" rx="3" />
+      <circle cx="186" cy="33" r="3.2" />
+      <path d="M156 52 L168 40 L176 47 L184 38 L192 52" />
+      {/* plant */}
+      <path className="dk-leaf" d="M190 150 C176 130 178 112 190 100 C202 112 204 130 190 150 Z" />
+      <path className="dk-leaf" d="M190 150 C170 146 160 134 160 120 C176 122 188 134 190 150 Z" />
+      <path className="dk-leaf" d="M190 150 C210 146 220 134 220 120 C204 122 192 134 190 150 Z" />
+      <path className="dk-pot" d="M176 150 H204 L200 184 H180 Z" />
+      {/* the floor carries on under the furniture */}
+      <rect className="dk-floor-band" x="-14" y="184" width="260" height="150" />
+      <path className="dk-floor-line" d="M-14 184 H246" />
+    </svg>
+  );
+}
+
+/* must match .dk-grid in desk-grid.css */
+const MIN_W = 140;
+const GAP = 12;
+const DECOR_W = 210; // widest the furniture gets (it scales with the desks)
+const MAX_INVITE_MEMBERS = 5; // the "empty desk" invite tile only shows for small groups
+
 /**
- * Desk view of a group: one tile per member.
+ * Desk view of a group: one tile per member, standing in a little study room.
  * Same data as the list view (rank, status, weekly time, Nudge), just a different layout.
  *
  * getInfo(row)     -> live status object for that member (or undefined)
  * getLastSeen(row) -> last-seen ISO string for that member
+ * onInvite         -> optional: when given, small groups get an empty "invite a friend" desk
+ * inviteText       -> optional: text for the invite button (e.g. "Code copied")
+ *
+ * Small group: the desks grow bigger and a window + plant fill the rest of the room.
  */
-export default function DeskGrid({ rows, userId, getInfo, getLastSeen, myName, groupName }) {
+export default function DeskGrid({ rows, userId, getInfo, getLastSeen, myName, groupName, onInvite, inviteText }) {
+  const stageRef = useRef(null);
+  const [width, setWidth] = useState(0);
+  const [floorY, setFloorY] = useState(0); // distance from the top of the room to the floor line the desks stand on
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return undefined;
+    const measure = () => setWidth(el.clientWidth);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // re-measure after every layout change, so the plant always stands exactly on the floor line
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    const floor = stage && stage.querySelector('.dk-floor');
+    if (floor) setFloorY(Math.round(floor.getBoundingClientRect().top - stage.getBoundingClientRect().top));
+  });
+
+  const cols = Math.max(1, Math.floor((width + GAP) / (MIN_W + GAP))); // desks that fit in one row
+  const showInvite = !!onInvite && rows.length < MAX_INVITE_MEMBERS && cols > rows.length;
+  const items = rows.length + (showInvite ? 1 : 0);
+  const spacious = width > 600 && width - DECOR_W - GAP >= items * MIN_W + (items - 1) * GAP;
+
   return (
-    <ul className="dk-grid">
-      {rows.map((r) => {
-        const isMe = r.user_id === userId;
-        const info = getInfo(r);
-        const seen = lastSeenInfo(getLastSeen(r));
-        const total = Number(r.total_sec || 0);
+    <div className={`dk-room${spacious ? ' has-decor' : ''}`}>
+      <div className="dk-stage" ref={stageRef}>
+        <ul className={`dk-grid${spacious ? ' dk-spacious' : ''}`} style={spacious ? { '--dk-n': items } : undefined}>
+          {rows.map((r) => {
+            const isMe = r.user_id === userId;
+            const info = getInfo(r);
+            const seen = lastSeenInfo(getLastSeen(r));
+            const total = Number(r.total_sec || 0);
 
-        const state = info && info.state !== 'idle'
-          ? info.state
-          : seen?.online ? 'online' : 'offline';
+            const state = info && info.state !== 'idle'
+              ? info.state
+              : seen?.online ? 'online' : 'offline';
 
-        let sub;
-        if (state === 'focus' || state === 'break') {
-          const left = info.paused ? 'paused' : `${clock(info.remaining)} left`;
-          const subject = state === 'focus' && info.subject ? `${info.subject} · ` : '';
-          sub = `${state === 'focus' ? 'Focusing' : 'On break'} · ${subject}${left}`;
-        } else if (state === 'online') {
-          sub = 'Online';
-        } else {
-          sub = seen ? `Last seen ${seen.text}` : 'Not studying';
-        }
+            let sub;
+            if (state === 'focus' || state === 'break') {
+              const left = info.paused ? 'paused' : `${clock(info.remaining)} left`;
+              const subject = state === 'focus' && info.subject ? `${info.subject} · ` : '';
+              sub = `${state === 'focus' ? 'Focusing' : 'On break'} · ${subject}${left}`;
+            } else if (state === 'online') {
+              sub = 'Online';
+            } else {
+              sub = seen ? `Last seen ${seen.text}` : 'Not studying';
+            }
 
-        const medal = total > 0 ? MEDALS[r.rank] : null;
+            const medal = total > 0 ? MEDALS[r.rank] : null;
 
-        return (
-          <li
-            key={r.user_id}
-            className={`dk-tile ${state}${isMe ? ' me' : ''}`}
-            onClickCapture={alignPopup}
-          >
-            {medal && <span className="dk-medal" title={`Rank ${r.rank}`}>{medal}</span>}
+            return (
+              <li
+                key={r.user_id}
+                className={`dk-tile ${state}${isMe ? ' me' : ''}`}
+                onClickCapture={alignPopup}
+              >
+                {medal && <span className="dk-medal" title={`Rank ${r.rank}`}>{medal}</span>}
 
-            <div className="dk-scene">
-              <Scene state={state} id={r.user_id} />
-            </div>
+                <div className="dk-scene">
+                  <Scene state={state} id={r.user_id} />
+                </div>
+                <div className="dk-floor" aria-hidden="true" />
 
-            <span className="dk-who">
-              <strong className="dk-name">{r.display_name}</strong>
-              {isMe && <span className="dk-you">you</span>}
-            </span>
-            <span className="dk-time">{fmtDuration(total)}</span>
-            <span className="dk-sub" title={sub}>{sub}</span>
+                <span className="dk-who">
+                  <strong className="dk-name">{r.display_name}</strong>
+                  {isMe && <span className="dk-you">you</span>}
+                </span>
+                <span className="dk-time">{fmtDuration(total)}</span>
+                <span className="dk-sub" title={sub}>{sub}</span>
 
-            {!isMe && (
-              <NudgeButton
-                toId={r.user_id}
-                toName={r.display_name}
-                myName={myName}
-                groupName={groupName}
-              />
-            )}
-          </li>
-        );
-      })}
-    </ul>
+                {!isMe && (
+                  <NudgeButton
+                    toId={r.user_id}
+                    toName={r.display_name}
+                    myName={myName}
+                    groupName={groupName}
+                  />
+                )}
+              </li>
+            );
+          })}
+
+          {showInvite && (
+            <li className="dk-tile invite">
+              <div className="dk-scene">
+                <Scene state="invite" id="invite" />
+              </div>
+              <div className="dk-floor" aria-hidden="true" />
+              <span className="dk-who">
+                <strong className="dk-name">Empty desk</strong>
+              </span>
+              <span className="dk-sub">Room for one more</span>
+              <button type="button" className="dk-invite-btn" onClick={onInvite}>
+                {inviteText || '+ Invite a friend'}
+              </button>
+            </li>
+          )}
+        </ul>
+
+        {spacious && <Decor height={floorY || 140} />}
+      </div>
+    </div>
   );
 }
