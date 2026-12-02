@@ -91,6 +91,11 @@
 .sc-num { font-size: .8rem; font-weight: 600; }
 .sc-goal-icon { color: var(--green); stroke-width: 3; }
 .sc-exam-icon { color: var(--amber); }
+.sc-exam-name {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  overflow: hidden; overflow-wrap: anywhere;
+  font-size: .68rem; font-weight: 600; line-height: 1.15; color: var(--amber);
+}
 .sc-time { font-size: .75rem; white-space: nowrap; overflow: hidden; }
 .sc-dots { display: flex; gap: 3px; height: 6px; }
 .sc-dots i, .sc-legend i.planned { width: 6px; height: 6px; border-radius: 50%; }
@@ -160,6 +165,7 @@
   .sc-grid { gap: 3px; }
   .sc-cell { min-height: 58px; padding: 4px; border-radius: 8px; }
   .sc-time { font-size: .62rem; }
+  .sc-exam-name { font-size: .58rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sc-page * { animation: none !important; transition: none !important; }

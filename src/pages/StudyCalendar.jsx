@@ -363,6 +363,10 @@ export default function StudyCalendar({ settings }) {
             {month.cells.map((c) => {
               const dayPlans = plans[c.key] || [];
               const hasExam = dayPlans.some((p) => p.type === "exam");
+              const examTitle = dayPlans
+                .filter((p) => p.type === "exam")
+                .map((p) => p.title)
+                .join(", ");
               const openPlans = dayPlans.filter((p) => p.type === "study" && !p.done).length;
               const label = [
                 `${c.day} ${MONTHS[view.m]}`,
@@ -401,6 +405,11 @@ export default function StudyCalendar({ settings }) {
                       c.goalMet && <Check className="sc-goal-icon" size={13} />
                     )}
                   </span>
+                  {hasExam && (
+                    <span className="sc-exam-name" title={examTitle}>
+                      {examTitle}
+                    </span>
+                  )}
                   <span className="sc-time">{c.sec ? fmt(c.sec) : ""}</span>
                   <span className="sc-dots">
                     {c.subjects.slice(0, 3).map((name) => (
