@@ -66,7 +66,10 @@ export function useGroupPresence(groupId) {
   }, [anyRunning]);
 
   return useMemo(() => {
-    const serverNow = now + offsetRef.current;
+    /* read the clock fresh here instead of using the `now` state: `now` only ticks while somebody is running,
+       so when a session starts it is as old as the last tick (or the page load) and the timer starts too high.
+       `now` stays in the deps below: it is what re-runs this every second. */
+    const serverNow = Date.now() + offsetRef.current;
     const out = {};
     for (const [uid, r] of Object.entries(rows)) {
       const remaining = r.paused
