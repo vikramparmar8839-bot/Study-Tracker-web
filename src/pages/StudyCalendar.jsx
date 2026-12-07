@@ -10,6 +10,7 @@ import { usePlans, useSubjectColors } from "./calendarStorage";
 import MonthPicker from "./MonthPicker";
 import DayDetails from "./DayDetails";
 import "./StudyCalendar.css";
+import "./StudyCalendar.plans.css";
 
 const SWIPE_DISTANCE = 50;
 const NO_DAYS = {};
@@ -367,7 +368,12 @@ export default function StudyCalendar({ settings }) {
                 .filter((p) => p.type === "exam")
                 .map((p) => p.title)
                 .join(", ");
-              const openPlans = dayPlans.filter((p) => p.type === "study" && !p.done).length;
+              // unfinished plans first, so they aren't hidden behind finished ones
+              const studyPlans = dayPlans
+                .filter((p) => p.type === "study")
+                .sort((a, b) => Number(!!a.done) - Number(!!b.done));
+              const maxShown = 2;
+              const hiddenPlans = studyPlans.length - maxShown;
               const label = [
                 `${c.day} ${MONTHS[view.m]}`,
                 c.future ? "" : !hasData ? "study time not loaded" : c.sec ? fmt(c.sec) : "no study",
@@ -410,12 +416,32 @@ export default function StudyCalendar({ settings }) {
                       {examTitle}
                     </span>
                   )}
+                  {studyPlans.length > 0 && (
+                    <span className="sc-tile-plans">
+                      {studyPlans.slice(0, maxShown).map((p) => (
+                        <span
+                          key={p.id}
+                          className={`sc-tile-plan ${p.done ? "done" : ""}`}
+                          style={{ "--c": colorOf(p.title) }}
+                          title={p.title}
+                        >
+                          {p.title}
+                        </span>
+                      ))}
+                      {hiddenPlans > 0 && <span className="sc-tile-more">+{hiddenPlans} more</span>}
+                    </span>
+                  )}
                   <span className="sc-time">{c.sec ? fmt(c.sec) : ""}</span>
+                  {c.sec > 0 && (
+                    <span className="sc-progress" aria-hidden="true">
+                      <span style={{ width: `${Math.min(100, (c.sec / (goalMinutes * 60)) * 100)}%` }} />
+                    </span>
+                  )}
                   <span className="sc-dots">
                     {c.subjects.slice(0, 3).map((name) => (
                       <i key={name} style={{ background: colorOf(name) }} />
                     ))}
-                    {openPlans > 0 && <i className="planned" />}
+                    {studyPlans.some((p) => !p.done) && <i className="planned sc-tile-dot" />}
                   </span>
                 </button>
               );

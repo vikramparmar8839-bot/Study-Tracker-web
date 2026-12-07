@@ -1,0 +1,198 @@
+/* Visual polish for the study calendar. Tile shade still follows study hours. */
+
+/* tiles */
+.sc-page .sc-cell {
+  position: relative;
+  min-height: 128px;
+  min-width: 0;
+  border-radius: 14px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.sc-page .sc-cell:not(.selected):not(.future) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+.sc-page .sc-cell.future {
+  border-style: solid;
+  border-color: rgba(148, 163, 184, 0.12);
+}
+.sc-page .sc-cell:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+}
+.sc-page .sc-num {
+  font-size: 15px;
+  font-weight: 700;
+}
+.sc-page .sc-time {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* exams */
+.sc-page .sc-cell.exam {
+  border-color: #fbbf24;
+}
+.sc-page .sc-cell.exam:not(.selected) {
+  box-shadow: inset 0 3px 0 #fbbf24, 0 0 16px rgba(251, 191, 36, 0.22);
+}
+.sc-page .sc-exam-name {
+  align-self: flex-start;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 1px 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1f1600;
+  background: #fbbf24;
+  border-radius: 99px;
+}
+
+/* plan labels */
+.sc-page .sc-tile-plans {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+.sc-page .sc-tile-plan {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 2px 7px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  color: #f8fafc;
+  background: rgba(8, 12, 20, 0.55);
+  border-left: 3px solid var(--c, #cbd5e1);
+  border-radius: 6px;
+}
+.sc-page .sc-tile-plan.done {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.sc-page .sc-tile-more {
+  font-size: 10px;
+  text-align: left;
+  opacity: 0.75;
+}
+.sc-page .sc-cell .sc-tile-dot {
+  display: none;
+}
+
+/* progress toward the daily goal */
+.sc-page .sc-progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 99px;
+}
+.sc-page .sc-progress span {
+  display: block;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: inherit;
+}
+
+/* weekday header and summary cards */
+.sc-page .sc-weekdays > div {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.sc-page .sc-weekdays > div:nth-child(n + 6) {
+  color: #a5b4fc;
+}
+.sc-page .sc-metric {
+  position: relative;
+  overflow: hidden;
+}
+.sc-page .sc-metric::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--accent, rgba(255, 255, 255, 0.3));
+}
+.sc-page .sc-metric:nth-child(2) { --accent: #60a5fa; }
+.sc-page .sc-metric:nth-child(3) { --accent: #a78bfa; }
+.sc-page .sc-metric:nth-child(4) { --accent: #fbbf24; }
+
+/* ---- frosted glass ---- */
+/* No tile colours here: your own level styles (and accent) set them. This only adds shine. */
+.sc-page .sc-cell {
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+}
+.sc-page .sc-cell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 55%);
+}
+.sc-page .sc-cell.future::after {
+  opacity: 0.35;
+}
+.sc-page .sc-cell:not(.exam):not(.selected) {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.sc-page .sc-cell:not(.selected):not(.exam) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 18px rgba(0, 0, 0, 0.3);
+}
+.sc-page .sc-cell.future:not(.selected):not(.exam) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ---- plans and exam names stand out ---- */
+.sc-page .sc-exam-name {
+  align-self: stretch;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: left;
+  border-radius: 7px;
+}
+.sc-page .sc-tile-plan {
+  padding: 3px 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.92);
+  border-left: 4px solid var(--c, #cbd5e1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+.sc-page .sc-tile-plan.done {
+  opacity: 0.6;
+}
+.sc-page .sc-tile-more {
+  font-weight: 700;
+  opacity: 0.95;
+}
+
+/* phones */
+@media (max-width: 640px) {
+  .sc-page .sc-cell { min-height: 0; border-radius: 10px; }
+  .sc-page .sc-time { font-size: 11px; }
+  .sc-page .sc-tile-plans,
+  .sc-page .sc-progress { display: none; }
+  .sc-page .sc-cell .sc-tile-dot { display: inline-block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-page .sc-cell { transition: none; }
+  .sc-page .sc-cell:hover { transform: none; }
+}
