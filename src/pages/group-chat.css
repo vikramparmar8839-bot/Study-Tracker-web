@@ -1376,12 +1376,8 @@
   transform-origin: 50% 100%;
   animation: gc-peek-sway 2.8s ease-in-out infinite;
   animation-delay: var(--d, 0s);
-  /* white "sticker" outline + soft shadow */
-  filter:
-    drop-shadow(1.4px 0 0 rgba(255, 255, 255, 0.95))
-    drop-shadow(-1.4px 0 0 rgba(255, 255, 255, 0.95))
-    drop-shadow(0 -1.4px 0 rgba(255, 255, 255, 0.95))
-    drop-shadow(0 4px 7px rgba(0, 0, 0, 0.38));
+  /* soft shadow only (no outline) */
+  filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.4));
 }
 .gc-eye {
   transform-box: fill-box;
