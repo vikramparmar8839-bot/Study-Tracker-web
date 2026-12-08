@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
 import { lastSeenInfo } from '../hooks/useLastSeen';
+import useChatPresence from '../hooks/useChatPresence';
 import { Avatar } from './Avatar';
+import TypingPeek from './TypingPeek';
 import './group-chat.css';
 
 const MAX_LEN = 500;
@@ -31,6 +33,11 @@ const THEMES = [
   { id: 'midnight', label: 'Midnight',       swatch: 'linear-gradient(135deg,#1a2147,#0b1026)', fx: true },
   { id: 'forest',   label: 'Forest',         swatch: 'linear-gradient(135deg,#1f4a3c,#0f2a22)', fx: true },
   { id: 'sunset',   label: 'Sunset',         swatch: 'linear-gradient(135deg,#6b3f5a,#2f2a4a)' },
+  { id: 'rainy',     label: 'Rainy Window',   swatch: 'linear-gradient(135deg,#3a4a60,#161d29)', fx: true },
+  { id: 'fireplace', label: 'Cozy Fireplace', swatch: 'linear-gradient(135deg,#e0762f,#1c1614 65%)', fx: true },
+  { id: 'snow',      label: 'Snowfall',       swatch: 'linear-gradient(135deg,#dbe8f8,#2b3a50 65%)', fx: true },
+  { id: 'space',     label: 'Deep Space',     swatch: 'linear-gradient(135deg,#7a4fd8,#2a4aa8 50%,#07061a)', fx: true },
+  { id: 'paper',     label: 'Paper Day',      swatch: 'linear-gradient(135deg,#f6f7f2,#d9dfd2)', fx: true },
   { id: 'ocean',    label: 'Ocean',          swatch: 'linear-gradient(135deg,#175a6b,#0c2a3d)', fx: true },
   { id: 'doodle',   label: 'Notebook',       swatch: 'linear-gradient(135deg,#2c2f38,#22252d)' },
 ];
@@ -56,12 +63,6 @@ function nameColor(id = '') {
   let h = 0;
   for (let i = 0; i < id.length; i += 1) h = (h * 31 + id.charCodeAt(i)) % 360;
   return `hsl(${h} 70% 78%)`;
-}
-
-function typingLabel(names) {
-  if (names.length === 1) return `${names[0]} is typing…`;
-  if (names.length === 2) return `${names[0]} and ${names[1]} are typing…`;
-  return 'Several people are typing…';
 }
 
 const Icon = ({ d }) => (
@@ -128,6 +129,9 @@ export default function GroupChat({ chat, presence, seen }) {
     user.email?.split('@')[0] ||
     'Someone';
 
+  // everyone else who has the chat open right now (live, via Supabase presence)
+  const inChat = useChatPresence(user.id, myName);
+
   // status ring for a member's avatar (undefined = no ring, when presence isn't passed in)
   function ringFor(uid) {
     if (!presence && !seen) return undefined;
@@ -139,6 +143,24 @@ export default function GroupChat({ chat, presence, seen }) {
   const focusing = presence
     ? Object.values(presence).filter((p) => p?.state === 'focusing').length
     : 0;
+
+  /* ---------- who is in the chat (the avatars peeking from the bottom) ----------
+     Everyone who has the chat open right now stays on screen. People who are typing are
+     always shown too, in case their presence has not arrived yet. */
+  const peekPeople = (() => {
+    const list = inChat.map((p) => ({ ...p, typing: typingNames.includes(p.name) }));
+    typingNames.forEach((name) => {
+      if (name !== myName && !list.some((p) => p.name === name)) {
+        list.push({ key: `typing:${name}`, name, typing: true });
+      }
+    });
+    if (list.length <= 5) return list;
+    const typers = list.filter((p) => p.typing);
+    const rest = list.filter((p) => !p.typing).slice(0, Math.max(0, 5 - typers.length));
+    const keep = new Set([...typers, ...rest].map((p) => p.key));
+    return list.filter((p) => keep.has(p.key));
+  })();
+  const peekSig = peekPeople.map((p) => p.key).join('|');
 
   /* ---------- what is shown: my edits applied, my deletes removed ---------- */
   const visible = messages
@@ -189,7 +211,7 @@ export default function GroupChat({ chat, presence, seen }) {
       setUnseen((n) => n + added);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible.length, someoneTyping]);
+  }, [visible.length, someoneTyping, peekSig]);
 
   // close the picker when clicking elsewhere or pressing Escape
   useEffect(() => {
@@ -499,12 +521,7 @@ export default function GroupChat({ chat, presence, seen }) {
             ? <div key={it.key} className="st-day"><span>{it.label}</span></div>
             : renderMessage(it)))}
 
-          {someoneTyping && (
-            <div className="st-typing" role="status" aria-live="polite">
-              <span className="st-typing-dots" aria-hidden="true"><i /><i /><i /></span>
-              <span>{typingLabel(typingNames)}</span>
-            </div>
-          )}
+          <TypingPeek people={peekPeople} />
         </div>
 
         {!atBottom && (

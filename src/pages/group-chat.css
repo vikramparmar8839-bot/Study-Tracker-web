@@ -1113,10 +1113,320 @@
   animation: gc-breathe 6s ease-in-out infinite alternate;
 }
 
+/* ==========================================================================
+   New study themes: Rainy Window, Cozy Fireplace, Snowfall, Deep Space, Paper Day
+   Same pattern as the themes above: background + two moving layers on
+   .st-chat-stage, bubble colours via --gc-mine-a / --gc-mine-b.
+   ========================================================================== */
+@keyframes gc-nebula {
+  from { transform: translate3d(-4%, -3%, 0) scale(1);    }
+  to   { transform: translate3d(4%, 3%, 0)  scale(1.08); }
+}
+@keyframes gc-flicker {
+  0%   { opacity: 0.75; }
+  18%  { opacity: 1; }
+  34%  { opacity: 0.82; }
+  57%  { opacity: 0.98; }
+  79%  { opacity: 0.8; }
+  100% { opacity: 0.95; }
+}
+
+/* --- Rainy Window: slate blue, soft rain in two depths --- */
+.gc[data-theme='rainy'] { --gc-mine-a: #3a5f86; --gc-mine-b: #36707f; }
+.gc[data-theme='rainy'] .st-chat-stage {
+  background:
+    radial-gradient(90% 55% at 50% 0%, rgba(150, 180, 215, 0.16), transparent 70%),
+    linear-gradient(175deg, #2a3647 0%, #161d29 100%);
+}
+.gc[data-theme='rainy'] .st-chat-stage::before {
+  left: 0; right: 0; top: -260px; bottom: 0;          /* rain falls down */
+  background-image:
+    radial-gradient(ellipse 0.8px 13px at 22px 30px,  rgba(190, 212, 238, .38) 0, transparent 100%),
+    radial-gradient(ellipse 0.8px 16px at 97px 118px, rgba(190, 212, 238, .32) 0, transparent 100%),
+    radial-gradient(ellipse 0.8px 12px at 160px 61px, rgba(190, 212, 238, .34) 0, transparent 100%),
+    radial-gradient(ellipse 0.8px 15px at 61px 190px, rgba(190, 212, 238, .3)  0, transparent 100%),
+    radial-gradient(ellipse 0.8px 13px at 188px 224px, rgba(190, 212, 238, .34) 0, transparent 100%);
+  background-size: 210px 260px;
+  --dy: 260px;
+  will-change: transform;
+  animation: gc-slide 1.6s linear infinite;
+}
+.gc[data-theme='rainy'] .st-chat-stage::after {        /* distant, slower, fainter */
+  left: 0; right: 0; top: -380px; bottom: 0;
+  background-image:
+    radial-gradient(ellipse 0.7px 9px at 48px 70px,   rgba(190, 212, 238, .2)  0, transparent 100%),
+    radial-gradient(ellipse 0.7px 10px at 150px 190px, rgba(190, 212, 238, .18) 0, transparent 100%),
+    radial-gradient(ellipse 0.7px 9px at 255px 310px, rgba(190, 212, 238, .2)  0, transparent 100%),
+    radial-gradient(ellipse 0.7px 10px at 100px 350px, rgba(190, 212, 238, .16) 0, transparent 100%);
+  background-size: 300px 380px;
+  --dy: 380px;
+  will-change: transform;
+  animation: gc-slide 3.4s linear infinite;
+}
+
+/* --- Cozy Fireplace: charcoal and amber, rising embers, gentle flicker --- */
+.gc[data-theme='fireplace'] { --gc-mine-a: #96512f; --gc-mine-b: #a1693a; }
+.gc[data-theme='fireplace'] .st-chat-stage {
+  background:
+    radial-gradient(80% 55% at 50% 112%, rgba(255, 120, 40, 0.28), transparent 70%),
+    linear-gradient(180deg, #1c1614 0%, #120d0c 100%);
+}
+.gc[data-theme='fireplace'] .st-chat-stage::before {   /* embers drifting up */
+  left: 0; right: 0; top: 0; bottom: -320px;
+  background-image:
+    radial-gradient(circle 2.5px at 36px 60px,   rgba(255, 170, 70, .8)  0, transparent 100%),
+    radial-gradient(circle 2px at 120px 150px,   rgba(255, 140, 50, .7)  0, transparent 100%),
+    radial-gradient(circle 3px at 82px 240px,    rgba(255, 190, 90, .75) 0, transparent 100%),
+    radial-gradient(circle 2px at 170px 290px,   rgba(255, 150, 60, .65) 0, transparent 100%);
+  background-size: 200px 320px;
+  --dy: -320px;
+  will-change: transform;
+  animation: gc-slide 24s linear infinite;
+}
+.gc[data-theme='fireplace'] .st-chat-stage::after {    /* flickering firelight */
+  inset: 0;
+  background: radial-gradient(70% 40% at 50% 108%, rgba(255, 150, 60, 0.38), transparent 72%);
+  animation: gc-flicker 3.1s ease-in-out infinite alternate;
+}
+.gc[data-theme='fireplace'] .st-msg.mine .st-msg-bubble { box-shadow: 0 4px 16px rgba(255, 130, 50, 0.22); }
+
+/* --- Snowfall: cold blue-grey, big and small flakes falling slowly --- */
+.gc[data-theme='snow'] { --gc-mine-a: #4a6f9a; --gc-mine-b: #4b7f95; }
+.gc[data-theme='snow'] .st-chat-stage {
+  background:
+    radial-gradient(90% 50% at 50% 0%, rgba(190, 215, 245, 0.14), transparent 70%),
+    linear-gradient(170deg, #2b3a50 0%, #151d2b 100%);
+}
+.gc[data-theme='snow'] .st-chat-stage::before {        /* large soft flakes */
+  left: 0; right: 0; top: -320px; bottom: 0;
+  background-image:
+    radial-gradient(circle 4px at 40px 50px,    rgba(255,255,255,.85) 0, rgba(255,255,255,.35) 55%, transparent 100%),
+    radial-gradient(circle 3px at 150px 120px,  rgba(255,255,255,.75) 0, rgba(255,255,255,.3)  55%, transparent 100%),
+    radial-gradient(circle 5px at 90px 210px,   rgba(255,255,255,.8)  0, rgba(255,255,255,.3)  55%, transparent 100%),
+    radial-gradient(circle 3px at 215px 275px,  rgba(255,255,255,.7)  0, rgba(255,255,255,.28) 55%, transparent 100%);
+  background-size: 250px 320px;
+  --dy: 320px;
+  will-change: transform;
+  animation: gc-slide 22s linear infinite;
+}
+.gc[data-theme='snow'] .st-chat-stage::after {         /* small distant flakes */
+  left: 0; right: 0; top: -420px; bottom: 0;
+  background-image:
+    radial-gradient(circle 2px at 30px 40px,    rgba(255,255,255,.6) 0, transparent 100%),
+    radial-gradient(circle 1.5px at 130px 130px, rgba(255,255,255,.5) 0, transparent 100%),
+    radial-gradient(circle 2px at 220px 220px,  rgba(255,255,255,.55) 0, transparent 100%),
+    radial-gradient(circle 1.5px at 80px 330px, rgba(255,255,255,.5) 0, transparent 100%),
+    radial-gradient(circle 2px at 280px 380px,  rgba(255,255,255,.5) 0, transparent 100%);
+  background-size: 320px 420px;
+  --dy: 420px;
+  will-change: transform;
+  animation: gc-slide 38s linear infinite;
+}
+
+/* --- Deep Space: drifting nebula clouds, parallax stars --- */
+.gc[data-theme='space'] { --gc-mine-a: #5a4aa8; --gc-mine-b: #3b5fa5; }
+.gc[data-theme='space'] .st-chat-stage {
+  background: radial-gradient(120% 90% at 50% 50%, #120f2e 0%, #07061a 100%);
+}
+.gc[data-theme='space'] .st-chat-stage::before {       /* stars drifting sideways */
+  left: 0; right: -240px; top: 0; bottom: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 30px 45px,   #fff 0, rgba(255,255,255,.5) 45%, transparent 100%),
+    radial-gradient(1px 1px at 110px 130px,     #cfe0ff 0, rgba(207,224,255,.5) 45%, transparent 100%),
+    radial-gradient(2px 2px at 190px 80px,      #fff 0, rgba(255,255,255,.55) 45%, transparent 100%),
+    radial-gradient(1px 1px at 70px 200px,      #e6dcff 0, rgba(230,220,255,.5) 45%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 215px 210px, #fff 0, rgba(255,255,255,.5) 45%, transparent 100%);
+  background-size: 240px 240px;
+  --dx: -240px;
+  will-change: transform;
+  animation: gc-slide 120s linear infinite, gc-twinkle 4.4s ease-in-out infinite alternate;
+}
+.gc[data-theme='space'] .st-chat-stage::after {        /* slow nebula */
+  inset: -20%;
+  background:
+    radial-gradient(40% 35% at 25% 30%, rgba(130, 80, 220, 0.30), transparent 70%),
+    radial-gradient(38% 32% at 75% 65%, rgba(60, 120, 230, 0.26), transparent 70%),
+    radial-gradient(30% 25% at 60% 15%, rgba(220, 90, 170, 0.16), transparent 70%);
+  will-change: transform;
+  animation: gc-nebula 40s ease-in-out infinite alternate;
+}
+
+/* --- Paper Day: the light theme. Pale grey-green paper, ruled lines,
+       dust motes floating in a slow sunbeam. Text colours are flipped to dark. --- */
+.gc[data-theme='paper'] { --gc-mine-a: #3f6f8f; --gc-mine-b: #3c7d78; }
+.gc[data-theme='paper'] .st-chat-stage {
+  background:
+    linear-gradient(90deg, transparent 38px, rgba(200, 90, 90, 0.22) 38px, rgba(200, 90, 90, 0.22) 39px, transparent 39px),
+    repeating-linear-gradient(0deg, transparent 0, transparent 27px, rgba(70, 100, 130, 0.10) 27px, rgba(70, 100, 130, 0.10) 28px),
+    linear-gradient(165deg, #f1f3ee 0%, #e4e8e1 100%);
+}
+.gc[data-theme='paper'] .st-chat-stage::before {       /* dust motes rising */
+  left: 0; right: 0; top: 0; bottom: -300px;
+  background-image:
+    radial-gradient(circle 3px at 50px 60px,    rgba(210, 170, 90, .45) 0, transparent 100%),
+    radial-gradient(circle 2px at 140px 150px,  rgba(210, 170, 90, .4)  0, transparent 100%),
+    radial-gradient(circle 3px at 90px 240px,   rgba(210, 170, 90, .4)  0, transparent 100%),
+    radial-gradient(circle 2px at 180px 285px,  rgba(210, 170, 90, .35) 0, transparent 100%);
+  background-size: 200px 300px;
+  --dy: -300px;
+  will-change: transform;
+  animation: gc-slide 36s linear infinite;
+}
+.gc[data-theme='paper'] .st-chat-stage::after {        /* sunbeam that slowly breathes */
+  inset: 0;
+  background: radial-gradient(60% 50% at 0% 0%, rgba(255, 220, 150, 0.45), transparent 70%);
+  animation: gc-breathe 7s ease-in-out infinite alternate;
+}
+
+/* paper: flip everything inside the list that assumed a dark background */
+.gc[data-theme='paper'] .st-chat-list {
+  color: #26303a;
+  scrollbar-color: rgba(40, 60, 80, 0.3) transparent;
+}
+.gc[data-theme='paper'] .st-chat-list::-webkit-scrollbar-thumb { background: rgba(40, 60, 80, 0.3); }
+.gc[data-theme='paper'] .st-msg-name { filter: brightness(0.5) saturate(1.6); }   /* pastel names -> readable */
+.gc[data-theme='paper'] .st-msg-time,
+.gc[data-theme='paper'] .st-day,
+.gc[data-theme='paper'] .st-chat-note,
+.gc[data-theme='paper'] .gc-empty,
+.gc[data-theme='paper'] .st-typing,
+.gc[data-theme='paper'] .gc-hint { color: rgba(38, 48, 58, 0.62); }
+.gc[data-theme='paper'] .gc-empty p,
+.gc[data-theme='paper'] .gc-confirm span { color: #26303a; }
+.gc[data-theme='paper'] .st-day::before,
+.gc[data-theme='paper'] .st-day::after {
+  background: linear-gradient(90deg, transparent, rgba(38, 48, 58, 0.2), transparent);
+}
+.gc[data-theme='paper'] .st-msg:not(.mine) .st-msg-bubble:not(.emoji-only) {
+  background: #fff;
+  color: #26303a;
+  border-color: rgba(40, 60, 80, 0.12);
+  box-shadow: 0 1px 4px rgba(40, 60, 80, 0.1);
+}
+.gc[data-theme='paper'] .st-msg.mine .st-msg-bubble:not(.emoji-only) { box-shadow: 0 3px 10px rgba(50, 90, 110, 0.22); }
+.gc[data-theme='paper'] .st-typing-dots { background: #fff; border-color: rgba(40, 60, 80, 0.12); }
+.gc[data-theme='paper'] button.gc-icon {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-color: rgba(40, 60, 80, 0.18);
+  color: #3a4a58;
+}
+.gc[data-theme='paper'] button.gc-icon:hover { background-color: rgba(60, 125, 120, 0.18); color: #1f3f44; }
+.gc[data-theme='paper'] button.gc-icon.gc-danger:hover { background-color: rgba(255, 93, 122, 0.2); color: #b3213f; }
+.gc[data-theme='paper'] .gc-edit { background: #fff; border-color: rgba(60, 125, 120, 0.5); }
+.gc[data-theme='paper'] .gc-edit-input { background: #f1f3ee; color: #26303a; border-color: rgba(40, 60, 80, 0.18); }
+.gc[data-theme='paper'] button.gc-chip:not(.gc-save):not(.gc-del) {
+  background-color: rgba(40, 60, 80, 0.08);
+  border-color: rgba(40, 60, 80, 0.16);
+  color: #26303a;
+}
+.gc[data-theme='paper'] .gc-confirm { background: rgba(255, 93, 122, 0.1); border-color: rgba(220, 70, 100, 0.4); }
+
 /* keep the frosted-glass look off themed backgrounds where it would look muddy */
 .gc[data-theme]:not([data-theme='glass']) .st-chat-list { backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .gc[data-fx] .st-chat-stage::before,
   .gc[data-fx] .st-chat-stage::after { animation: none !important; }
+}
+
+
+/* ==========================================================================
+   Presence + typing (TypingPeek.jsx): people in the chat peek up from the bottom edge
+   ========================================================================== */
+.gc-sr {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.gc-peek {
+  position: relative;
+  flex-shrink: 0;
+  height: 78px;
+  margin: 2px 0 -14px 4px;       /* -14px = the list's bottom padding, so they touch the edge */
+  overflow: hidden;              /* cuts the bodies off flat, like they hang in from below */
+  pointer-events: none;
+}
+.gc-peek-row {
+  position: absolute;
+  left: 4px;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+}
+
+.gc-peek-person {
+  position: relative;
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin-left: -10px;
+  animation: gc-peek-up 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.gc-peek-person:first-child { margin-left: 0; }
+.gc-peek-person.leaving { animation: gc-peek-down 0.24s ease-in both; }
+
+.gc-peek-sway {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: gc-peek-sway 2.6s ease-in-out infinite;
+}
+
+/* thought bubble: only while that person is typing */
+.gc-peek-bubble {
+  position: absolute;
+  left: 30px;
+  top: -20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 11px;
+  border-radius: 14px;
+  background: var(--gc-glass-strong, rgba(255, 255, 255, 0.11));
+  border: 1px solid var(--gc-border, rgba(255, 255, 255, 0.18));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transform-origin: 0% 100%;
+  animation: gc-bubble-pop 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+/* the two little "thought" circles leading from the bubble to the head */
+.gc-peek-bubble::before,
+.gc-peek-bubble::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: var(--gc-glass-strong, rgba(255, 255, 255, 0.11));
+  border: 1px solid var(--gc-border, rgba(255, 255, 255, 0.18));
+}
+.gc-peek-bubble::before { width: 7px; height: 7px; left: -3px; bottom: -7px; }
+.gc-peek-bubble::after  { width: 4px; height: 4px; left: -9px; bottom: -14px; }
+
+.gc-peek-bubble i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gc-text-dim, rgba(255, 255, 255, 0.7));
+  animation: st-typing-bounce 1.2s ease-in-out infinite;
+}
+.gc-peek-bubble i:nth-child(2) { animation-delay: 0.15s; }
+.gc-peek-bubble i:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes gc-peek-up    { from { transform: translateY(105%); } to { transform: translateY(0); } }
+@keyframes gc-peek-down  { from { transform: translateY(0); }    to { transform: translateY(105%); } }
+@keyframes gc-peek-sway  { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes gc-bubble-pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+@media (max-width: 520px) {
+  .gc-peek { margin-bottom: -12px; }   /* list padding is 12px on phones */
+}
+@media (prefers-reduced-motion: reduce) {
+  .gc-peek-person,
+  .gc-peek-person.leaving,
+  .gc-peek-sway,
+  .gc-peek-bubble,
+  .gc-peek-bubble i { animation: none; }
 }
