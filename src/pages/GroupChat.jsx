@@ -22,6 +22,20 @@ const EMOJI = {
 /* a message that is just 1-3 emojis is shown big, without a bubble */
 const ONLY_EMOJI = /^(?:\p{Extended_Pictographic}[\uFE0F\u200D]*\s*){1,3}$/u;
 
+/* chat background themes: the id is used as data-theme (see group-chat.css) */
+const THEMES = [
+  { id: 'glass',    label: 'Glass',          swatch: 'linear-gradient(135deg,#2a3042,#1b2230)' },
+  { id: 'sakura',   label: 'Cherry Blossom', swatch: 'linear-gradient(135deg,#ff9ec0,#4b2a45)', fx: true },
+  { id: 'neon',     label: 'Neon',           swatch: 'linear-gradient(135deg,#ff2eb0,#3a1b8a 60%,#00f0ff)', fx: true },
+  { id: 'lofi',     label: 'Lo-fi Study',    swatch: 'linear-gradient(135deg,#ffb45a,#2b2145 60%)', fx: true },
+  { id: 'midnight', label: 'Midnight',       swatch: 'linear-gradient(135deg,#1a2147,#0b1026)', fx: true },
+  { id: 'forest',   label: 'Forest',         swatch: 'linear-gradient(135deg,#1f4a3c,#0f2a22)', fx: true },
+  { id: 'sunset',   label: 'Sunset',         swatch: 'linear-gradient(135deg,#6b3f5a,#2f2a4a)' },
+  { id: 'ocean',    label: 'Ocean',          swatch: 'linear-gradient(135deg,#175a6b,#0c2a3d)', fx: true },
+  { id: 'doodle',   label: 'Notebook',       swatch: 'linear-gradient(135deg,#2c2f38,#22252d)' },
+];
+const THEME_KEY = 'st-chat-theme';
+
 const timeOf = (iso) =>
   new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
@@ -60,6 +74,7 @@ const PENCIL = 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z';
 const TRASH = 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6';
 const ARROW_UP = 'M12 19V5M5 12l7-7 7 7';
 const ARROW_DOWN = 'M12 5v14M19 12l-7 7-7-7';
+const PALETTE = 'M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.2-1.6-.4-1 .2-2.1 1.4-2.1H17a4 4 0 0 0 4-4c0-5-4-10.3-9-10.3Z';
 
 /* presence + seen are optional: pass them to show the live status ring on avatars.
    chat.editMessage(id, body) and chat.deleteMessage(id) are optional too: without them
@@ -74,6 +89,16 @@ export default function GroupChat({ chat, presence, seen }) {
   const [sending, setSending] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [tab, setTab] = useState(Object.keys(EMOJI)[0]);
+
+  // background theme (remembered on this device)
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      return THEMES.some((t) => t.id === saved) ? saved : 'glass';
+    } catch { return 'glass'; }
+  });
+  const [themeOpen, setThemeOpen] = useState(false);
+  const themeRef = useRef(null);
 
   // edit / delete
   const [overrides, setOverrides] = useState({}); // id -> { body, edited_at } shown straight away
@@ -180,6 +205,27 @@ export default function GroupChat({ chat, presence, seen }) {
       document.removeEventListener('keydown', onKey);
     };
   }, [pickerOpen]);
+
+  // close the theme menu when clicking elsewhere or pressing Escape
+  useEffect(() => {
+    if (!themeOpen) return undefined;
+    const onDown = (e) => {
+      if (themeRef.current && !themeRef.current.contains(e.target)) setThemeOpen(false);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') setThemeOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [themeOpen]);
+
+  function chooseTheme(id) {
+    setTheme(id);
+    setThemeOpen(false);
+    try { localStorage.setItem(THEME_KEY, id); } catch { /* private mode: just not remembered */ }
+  }
 
   /* ---------- sending ---------- */
   function handleChange(value) {
@@ -394,12 +440,48 @@ export default function GroupChat({ chat, presence, seen }) {
   }
 
   return (
-    <div className="st-chat gc">
+    <div
+      className="st-chat gc"
+      data-theme={theme}
+      data-fx={THEMES.find((t) => t.id === theme)?.fx ? 'on' : undefined}
+    >
       <div className="st-chat-head">
         <span>Group chat</span>
-        {focusing > 0 && (
-          <span className="st-live"><i />{focusing} focusing</span>
-        )}
+        <div className="st-head-right">
+          {focusing > 0 && (
+            <span className="st-live"><i />{focusing} focusing</span>
+          )}
+          <div className="gc-theme-wrap" ref={themeRef}>
+            <button
+              type="button"
+              className="gc-b gc-theme-btn"
+              onClick={() => setThemeOpen((o) => !o)}
+              aria-label="Chat background"
+              aria-expanded={themeOpen}
+              title="Chat background"
+            >
+              <Icon d={PALETTE} />
+            </button>
+            {themeOpen && (
+              <div className="gc-theme-menu" role="menu" aria-label="Chat background">
+                {THEMES.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={theme === t.id}
+                    className={theme === t.id ? 'gc-b gc-theme-opt on' : 'gc-b gc-theme-opt'}
+                    onClick={() => chooseTheme(t.id)}
+                  >
+                    <span className="gc-swatch" style={{ background: t.swatch }} />
+                    {t.label}
+                    {t.fx && <span className="gc-fx" aria-hidden="true">✨</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
       <div className="st-chat-stage">
