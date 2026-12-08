@@ -1344,14 +1344,15 @@
 .gc-peek {
   position: relative;
   flex-shrink: 0;
-  height: 78px;
-  margin: 2px 0 -14px 4px;       /* -14px = the list's bottom padding, so they touch the edge */
+  height: 112px;
+  margin: auto 0 -14px 0;        /* auto = always sits at the bottom of the list, even when it is short;
+                                    -14px = the list's bottom padding, so they touch the edge */
   overflow: hidden;              /* cuts the bodies off flat, like they hang in from below */
   pointer-events: none;
 }
 .gc-peek-row {
   position: absolute;
-  left: 4px;
+  left: 8px;
   bottom: 0;
   display: flex;
   align-items: flex-end;
@@ -1360,10 +1361,10 @@
 .gc-peek-person {
   position: relative;
   display: block;
-  width: 56px;
-  height: 56px;
-  margin-left: -10px;
-  animation: gc-peek-up 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  width: 78px;
+  height: 78px;
+  margin-left: -16px;
+  animation: gc-peek-up 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both;
 }
 .gc-peek-person:first-child { margin-left: 0; }
 .gc-peek-person.leaving { animation: gc-peek-down 0.24s ease-in both; }
@@ -1373,25 +1374,36 @@
   width: 100%;
   height: 100%;
   transform-origin: 50% 100%;
-  animation: gc-peek-sway 2.6s ease-in-out infinite;
+  animation: gc-peek-sway 2.8s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+  /* white "sticker" outline + soft shadow */
+  filter:
+    drop-shadow(1.4px 0 0 rgba(255, 255, 255, 0.95))
+    drop-shadow(-1.4px 0 0 rgba(255, 255, 255, 0.95))
+    drop-shadow(0 -1.4px 0 rgba(255, 255, 255, 0.95))
+    drop-shadow(0 4px 7px rgba(0, 0, 0, 0.38));
+}
+.gc-eye {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: gc-blink 4.6s infinite;
+  animation-delay: var(--d, 0s);
 }
 
 /* thought bubble: only while that person is typing */
 .gc-peek-bubble {
   position: absolute;
-  left: 30px;
-  top: -20px;
+  left: 46px;
+  top: -30px;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 7px 11px;
-  border-radius: 14px;
-  background: var(--gc-glass-strong, rgba(255, 255, 255, 0.11));
-  border: 1px solid var(--gc-border, rgba(255, 255, 255, 0.18));
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  gap: 4px;
+  padding: 8px 13px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
   transform-origin: 0% 100%;
-  animation: gc-bubble-pop 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  animation: gc-bubble-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
 /* the two little "thought" circles leading from the bubble to the head */
 .gc-peek-bubble::before,
@@ -1399,26 +1411,27 @@
   content: '';
   position: absolute;
   border-radius: 50%;
-  background: var(--gc-glass-strong, rgba(255, 255, 255, 0.11));
-  border: 1px solid var(--gc-border, rgba(255, 255, 255, 0.18));
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
 }
-.gc-peek-bubble::before { width: 7px; height: 7px; left: -3px; bottom: -7px; }
-.gc-peek-bubble::after  { width: 4px; height: 4px; left: -9px; bottom: -14px; }
+.gc-peek-bubble::before { width: 8px; height: 8px; left: -3px; bottom: -8px; }
+.gc-peek-bubble::after  { width: 5px; height: 5px; left: -10px; bottom: -16px; }
 
 .gc-peek-bubble i {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--gc-text-dim, rgba(255, 255, 255, 0.7));
+  background: var(--gc-blue, #4f8cff);
   animation: st-typing-bounce 1.2s ease-in-out infinite;
 }
-.gc-peek-bubble i:nth-child(2) { animation-delay: 0.15s; }
-.gc-peek-bubble i:nth-child(3) { animation-delay: 0.3s; }
+.gc-peek-bubble i:nth-child(2) { background: #38b6e6; animation-delay: 0.15s; }
+.gc-peek-bubble i:nth-child(3) { background: var(--gc-teal, #2dd4bf); animation-delay: 0.3s; }
 
 @keyframes gc-peek-up    { from { transform: translateY(105%); } to { transform: translateY(0); } }
 @keyframes gc-peek-down  { from { transform: translateY(0); }    to { transform: translateY(105%); } }
 @keyframes gc-peek-sway  { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
 @keyframes gc-bubble-pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes gc-blink      { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
 
 @media (max-width: 520px) {
   .gc-peek { margin-bottom: -12px; }   /* list padding is 12px on phones */
@@ -1427,6 +1440,7 @@
   .gc-peek-person,
   .gc-peek-person.leaving,
   .gc-peek-sway,
+  .gc-eye,
   .gc-peek-bubble,
   .gc-peek-bubble i { animation: none; }
 }
