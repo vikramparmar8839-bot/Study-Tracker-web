@@ -1,64 +1,110 @@
 /* Card background, border and tabs come from the app's own .glass and .st-tabs */
-.lb-card { padding: 32px; border-radius: 28px; }
-.lb-podium, .lb-list { list-style: none; margin: 0; padding: 0; }
+.lb-layout { margin-top: 16px; display: flex; flex-direction: column; gap: 16px; }
+.lb-card { padding: 24px; border-radius: 24px; min-width: 0; }
+.lb-card h3 { margin: 0 0 14px; font-size: 18px; }
+.lb-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; align-items: start; }
 
-/* Podium: 2nd | 1st | 3rd */
-.lb-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
-.lb-spot { grid-row: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
-.lb-spot.slot-1 { grid-column: 2; }
-.lb-spot.slot-2 { grid-column: 1; }
-.lb-spot.slot-3 { grid-column: 3; }
-.lb-spot .lb-avatar { width: 62px; height: 62px; font-size: 24px; margin-bottom: 8px; }
-.lb-spot.slot-1 .lb-avatar { width: 92px; height: 92px; font-size: 36px; box-shadow: 0 10px 28px rgba(0,0,0,.45); }
-.lb-crown { width: 40px; height: 30px; }
-.lb-spot .lb-name { max-width: 100%; font-size: 18px; }
-.lb-spot-time { font-size: 15px; opacity: .7; }
-.lb-spot.rank-1 .lb-spot-time { opacity: 1; color: #f5a30b; font-weight: 700; }
+/* Your standing */
+.lb-standing { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center; }
+.lb-big-rank { font-size: 64px; font-weight: 800; line-height: 1; color: #60a5fa; }
+.lb-standing h2 { margin: 0; font-size: 24px; }
+.lb-standing p { margin: 4px 0 0; opacity: .7; }
+.lb-track { height: 10px; margin-top: 12px; overflow: hidden; border-radius: 99px; background: rgba(148,163,184,.18); }
+.lb-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #60a5fa, #a78bfa); }
 
-.lb-block { --metal: #94a3b8; width: 100%; height: 100px; margin-top: 12px; padding-top: 16px;
-  box-sizing: border-box; text-align: center; font-size: 36px; font-weight: 800; line-height: 1.2;
-  color: inherit; border-top: 5px solid var(--metal); border-radius: 16px 16px 6px 6px;
-  background: color-mix(in srgb, var(--metal) 14%, transparent);
-  transform-origin: bottom; animation: lb-rise .5s ease-out both; }
-.slot-1 .lb-block { height: 135px; font-size: 44px; }
-.slot-3 .lb-block { height: 75px; }
-.rank-1 .lb-block { --metal: #ca9a1e; color: #f5a30b; }
-.rank-3 .lb-block { --metal: #a16d4b; color: #dc9560; }
-
-/* Ranked list */
-.lb-list { margin-top: 24px; }
-.lb-row { display: grid; grid-template-columns: 32px 42px minmax(0, 1fr) 52px 150px 84px;
-  align-items: center; gap: 14px; padding: 12px 16px; border-radius: 16px; transition: background .2s; }
-.lb-row:hover { background: rgba(148, 163, 184, .08); }
-.lb-row.me { background: rgba(96, 165, 250, .12); }
-.lb-rank { text-align: center; font-weight: 700; opacity: .7; }
-.lb-row .lb-name { font-size: 19px; }
-.lb-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Rankings */
+.lb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.lb-row { display: grid; grid-template-columns: 34px 42px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  width: 100%; padding: 12px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: rgba(148,163,184,.06); border: 1px solid transparent; border-left: 4px solid transparent; border-radius: 14px; }
+.lb-row:disabled { cursor: default; color: inherit; opacity: 1; }
+.lb-row:not(:disabled):hover { background: rgba(148,163,184,.12); }
+.lb-row.gold { border-left-color: #f5a30b; }
+.lb-row.silver { border-left-color: #94a3b8; }
+.lb-row.bronze { border-left-color: #c07f52; }
+.lb-row.me { background: rgba(96,165,250,.16); }
+.lb-row.rival { border-top-color: #f472b6; border-right-color: #f472b6; border-bottom-color: #f472b6; }
+.lb-rank { display: flex; flex-direction: column; align-items: center; font-size: 20px; font-weight: 800; }
+.lb-rank small { font-size: 11px; }
+.gold .lb-rank { color: #f5a30b; }
+.bronze .lb-rank { color: #dc9560; }
+.lb-who { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.lb-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
 .me .lb-name { color: #60a5fa; }
-.lb-time { text-align: right; font-weight: 700; font-size: 17px; white-space: nowrap; }
+.lb-streak { margin-left: 8px; font-size: 13px; font-weight: 600; }
+.lb-bar { display: block; height: 6px; overflow: hidden; border-radius: 99px; background: rgba(148,163,184,.15); }
+.lb-bar i, .lb-pair i, .lb-duel-bars i { display: block; height: 100%; border-radius: inherit; }
+.lb-score { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
+.lb-score small { font-size: 12px; }
+.up { color: #34d399; }
+.down { color: #fb7185; }
 
-.lb-avatar { width: 42px; height: 42px; flex: none; display: grid; place-items: center;
-  overflow: hidden; border-radius: 50%; font-weight: 700; color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.lb-avatar { width: 42px; height: 42px; flex: none; display: grid; place-items: center; overflow: hidden;
+  border-radius: 50%; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .lb-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-.lb-streak { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px;
-  min-height: 20px; font-size: 14px; font-weight: 600; }
-.lb-streak svg { width: 15px; height: 15px; fill: none; stroke: #fb923c; stroke-width: 2; stroke-linejoin: round; }
+/* Head to head */
+.lb-versus { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 10px; margin-bottom: 20px; }
+.lb-versus > span { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.lb-versus > span:last-child { justify-content: flex-end; text-align: right; }
+.lb-versus strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lb-versus em { font-size: 22px; font-weight: 900; opacity: .5; }
+.lb-duel { margin-top: 16px; }
+.lb-duel-head { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.lb-duel-head span { font-size: 13px; opacity: .65; }
+.lb-duel-head b { opacity: .6; }
+.lb-duel-head b.win { opacity: 1; color: #f5a30b; }
+.lb-duel-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.lb-duel-bars span { display: flex; height: 8px; border-radius: 99px; background: rgba(148,163,184,.15); }
+.lb-duel-bars span.left { justify-content: flex-end; }
 
-.lb-bar { height: 5px; overflow: hidden; border-radius: 99px; background: rgba(148, 163, 184, .15); }
-.lb-bar i { display: block; height: 100%; border-radius: inherit; }
+/* Week comparison */
+.lb-compare-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.lb-champ { font-size: 14px; }
+.lb-legend { display: flex; gap: 16px; margin-bottom: 8px; font-size: 13px; opacity: .7; }
+.lb-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
+.lb-legend .now { background: #a78bfa; }
+.lb-legend .last, .lb-pair .last i { background: rgba(148,163,184,.55); }
+.lb-compare-row { display: grid; grid-template-columns: 130px minmax(0,1fr) 80px 90px; align-items: center; gap: 14px; padding: 10px 0; }
+.lb-pair { display: flex; flex-direction: column; gap: 4px; }
+.lb-pair span { height: 9px; border-radius: 99px; background: rgba(148,163,184,.1); }
+.lb-compare-num { display: flex; flex-direction: column; align-items: flex-end; font-size: 14px; }
+.lb-compare-num small { opacity: .6; }
+.lb-delta { text-align: right; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.lb-note { margin: 8px 0 0; font-size: 12px; opacity: .6; }
 
-@keyframes lb-rise { from { transform: scaleY(0); } }
-@media (prefers-reduced-motion: reduce) { .lb-block { animation: none; } }
-
-/* Phones: drop the bar so names have room */
 @media (max-width: 600px) {
-  .lb-card { padding: 20px 10px; }
-  .lb-podium { gap: 6px; }
-  .lb-spot .lb-name { font-size: 15px; }
-  .lb-row { grid-template-columns: 24px 36px minmax(0, 1fr) 44px auto; gap: 8px; padding: 10px 6px; }
-  .lb-row .lb-avatar { width: 36px; height: 36px; }
-  .lb-row .lb-name, .lb-time { font-size: 15px; }
-  .lb-bar { display: none; }
+  .lb-card { padding: 16px 12px; }
+  .lb-standing { gap: 14px; }
+  .lb-big-rank { font-size: 42px; }
+  .lb-standing h2 { font-size: 18px; }
+  .lb-row { grid-template-columns: 26px 34px minmax(0,1fr) auto; gap: 8px; padding: 10px 6px; }
+  .lb-row .lb-avatar { width: 34px; height: 34px; }
+  .lb-compare-row { grid-template-columns: minmax(0,1fr) auto auto; gap: 8px; }
+  .lb-pair { grid-column: 1 / -1; grid-row: 2; }
 }
+/* Calm rows: stronger selectors so app button styles can't override them */
+.st-page .lb-list button.lb-row {
+  background: rgba(148,163,184,.07);
+  color: inherit;
+  opacity: 1;
+  box-shadow: none;
+  border: 1px solid rgba(148,163,184,.1);
+  border-left: 4px solid transparent;
+  border-radius: 14px;
+}
+.st-page .lb-list button.lb-row:not(:disabled):hover { background: rgba(148,163,184,.13); }
+.st-page .lb-list button.lb-row.gold { border-left-color: #d99a2b; }
+.st-page .lb-list button.lb-row.silver { border-left-color: #8391a7; }
+.st-page .lb-list button.lb-row.bronze { border-left-color: #b07a55; }
+.st-page .lb-list button.lb-row.me { background: rgba(96,165,250,.14); }
+.st-page .lb-list button.lb-row.rival {
+  border-top-color: rgba(244,114,182,.5);
+  border-right-color: rgba(244,114,182,.5);
+  border-bottom-color: rgba(244,114,182,.5);
+}
+
+/* Softer bars and status text */
+.lb-track i, .lb-bar i, .lb-duel-bars i, .lb-pair i { opacity: .75; }
+.lb-score small.up { color: #6fbf9f; }
+.lb-score small.down { color: #d98a97; }

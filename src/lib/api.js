@@ -132,6 +132,10 @@ export const friendsLeaderboard = (period = 'week') =>
 export const groupLeaderboard = (groupId, period = 'week') =>
   supabase.rpc('group_leaderboard', { p_group: groupId, p_period: period, p_tz: TZ }).then(unwrap);
 
+/** Last week's totals for me and my friends: [{ user_id, total_sec, same_point_sec }] */
+export const friendsLastWeek = () =>
+  supabase.rpc('friends_last_week', { p_tz: TZ }).then(unwrap);
+
 /* ---------------- friends ---------------- */
 
 export const sendFriendRequest = (username) =>
