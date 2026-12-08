@@ -1341,15 +1341,21 @@
   white-space: nowrap;
 }
 
+/* the avatars hang from the top edge of the message box: their bodies are cut off by it,
+   like they are leaning up from behind it */
+.gc-form-wrap { position: relative; z-index: 2; }
+.gc-form-wrap > .st-chat-form { position: relative; z-index: 1; }
 .gc-peek {
-  position: relative;
-  flex-shrink: 0;
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: calc(100% - 3px);      /* 3px tucked behind the box so there is no gap */
   height: 112px;
-  margin: auto 0 -14px 0;        /* auto = always sits at the bottom of the list, even when it is short;
-                                    -14px = the list's bottom padding, so they touch the edge */
-  overflow: hidden;              /* cuts the bodies off flat, like they hang in from below */
+  overflow: hidden;
   pointer-events: none;
 }
+/* room at the end of the message list so the avatars never cover the last messages */
+.gc-peek-spacer { flex-shrink: 0; height: 86px; }
 .gc-peek-row {
   position: absolute;
   left: 8px;
@@ -1429,9 +1435,6 @@
 @keyframes gc-bubble-pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes gc-blink      { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
 
-@media (max-width: 520px) {
-  .gc-peek { margin-bottom: -12px; }   /* list padding is 12px on phones */
-}
 @media (prefers-reduced-motion: reduce) {
   .gc-peek-person,
   .gc-peek-person.leaving,

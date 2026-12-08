@@ -16,10 +16,10 @@ const SKIN = [
   ['#c98f63', '#b57c52', '#9b6540'],
   ['#a06b48', '#8a5a3b', '#734a2f'],
 ];
-/* [highlight, base] natural hair colours */
+/* [highlight, base] brown hair, light to dark */
 const HAIR = [
-  ['#4a3b2f', '#241b14'], ['#6d4d3a', '#43301f'], ['#b07a3f', '#7d4f22'], ['#e8c96f', '#c9a24a'],
-  ['#d4645a', '#a8402f'],
+  ['#8a6446', '#5a3d2b'], ['#7a563a', '#4a3222'], ['#9a6e48', '#68442a'],
+  ['#6b4a33', '#3b281b'], ['#a67c52', '#74502f'],
 ];
 const INK = '#241b14';
 const IRIS = ['#5a3a22', '#3a2a1c', '#3f6a8a', '#4a6b3a'];
@@ -39,9 +39,9 @@ const Eye = ({ x, id, iris }) => {
       <clipPath id={`${id}e${Math.round(x)}`}><path d={shape} /></clipPath>
       <path d={shape} fill="#f3efec" />
       <g clipPath={`url(#${id}e${Math.round(x)})`}>
-        <circle cx={x + 0.9} cy="32.7" r="2.5" fill={iris} />
-        <circle cx={x + 0.9} cy="32.7" r="1.15" fill="#120d09" />
-        <circle cx={x + 1.7} cy="31.8" r="0.7" fill="#fff" />
+        <circle cx={x + 0.2} cy="33" r="2.5" fill={iris} />
+        <circle cx={x + 0.2} cy="33" r="1.15" fill="#120d09" />
+        <circle cx={x + 1} cy="32.1" r="0.7" fill="#fff" />
         <path d={`M${x - 4.5} 31.4Q${x} 27.8 ${x + 4.5} 31.4V30H${x - 4.5}Z`} fill="#000" fillOpacity="0.18" />
       </g>
       <path d={`M${x - 4.4} 33.4Q${x} 29 ${x + 4.4} 33.4`} stroke={INK} strokeWidth="1.3" strokeLinecap="round" fill="none" />
@@ -51,7 +51,7 @@ const Eye = ({ x, id, iris }) => {
   );
 };
 
-/* a boy, semi-realistic: natural proportions, soft shading, no outline */
+/* a boy, semi-realistic: natural proportions, soft shading, no outline, brown hair */
 function Person({ name, index, typing, leaving }) {
   const h = hashOf(name);
   const [skinL, skin, skinD] = SKIN[h % SKIN.length];
@@ -115,12 +115,6 @@ function Person({ name, index, typing, leaving }) {
             </g>
           )}
 
-          {/* arm: forearm first, sleeve on top */}
-          <path d="M62 80L54.5 56" stroke={skin} strokeWidth="9" strokeLinecap="round" fill="none" />
-          <path d="M58 70L55 58" stroke="#000" strokeOpacity="0.1" strokeWidth="3" strokeLinecap="round" fill="none" />
-          <path d="M69 98L63.5 76" stroke={shirt} strokeWidth="15" strokeLinecap="round" fill="none" />
-          <path d="M60.5 80.5Q65.5 84.5 70 80.5" stroke={shirtD} strokeOpacity="0.5" strokeWidth="1.4" strokeLinecap="round" fill="none" />
-
           {/* ears */}
           <path d="M23.4 30C19.2 29.4 18.4 37 22 39C22.7 38.4 23 36.4 23.4 35Z" fill={skin} />
           <path d="M21.4 32.4C20.4 33.6 20.6 36 21.8 37" stroke={skinD} strokeWidth="0.9" strokeLinecap="round" fill="none" />
@@ -134,9 +128,9 @@ function Person({ name, index, typing, leaving }) {
           <circle cx="28" cy="41" r="4" fill="#ff7a7a" fillOpacity="0.12" />
           <circle cx="52" cy="41" r="4" fill="#ff7a7a" fillOpacity="0.12" />
 
-          {/* brows: tapered, the right one lifted ("hmm") */}
+          {/* brows: tapered */}
           <path d="M27.4 29C29.6 25.6 34.8 24.6 39 26.8C35 26.6 31 27.6 27.4 29Z" fill={hair} />
-          <path d="M41 25.4C45 22.2 50.4 22.8 53 26C49.2 24.6 45 24.8 41 25.4Z" fill={hair} />
+          <path d="M52.6 29C50.4 25.6 45.2 24.6 41 26.8C45 26.6 49 27.6 52.6 29Z" fill={hair} />
 
           {/* eyes */}
           <Eye x={33.5} id={id} iris={iris} />
@@ -157,12 +151,9 @@ function Person({ name, index, typing, leaving }) {
           <ellipse cx="42" cy="41" rx="1" ry="0.65" fill="#4a2020" fillOpacity="0.55" />
           <ellipse cx="39.9" cy="39.3" rx="1.1" ry="0.7" fill="#fff" fillOpacity="0.22" />
 
-          {/* mouth: relaxed, slightly amused */}
-          <path d="M34.2 45.4Q37.6 43.7 40 44.5Q42.4 43.7 46 45.2Q40.2 46.8 34.2 45.4Z" fill="#b25c5c" />
-          <path d="M34.8 45.6Q40.2 47 45.6 45.4Q43.8 49.8 40.2 49.8Q36.6 49.8 34.8 45.6Z" fill="#cc7873" />
-          <path d="M34 45.3Q40.2 47 46.2 45.1" stroke="#6e2f2f" strokeWidth="0.9" strokeLinecap="round" fill="none" />
-          <path d="M33.4 44.5Q33.8 45.4 34.5 45.6M46.8 44.3Q46.5 45.2 45.8 45.5" stroke="#000" strokeOpacity="0.2" strokeWidth="0.9" strokeLinecap="round" fill="none" />
-          <ellipse cx="40.2" cy="50.7" rx="3" ry="0.9" fill="#fff" fillOpacity="0.12" />
+          {/* mouth: a simple line smile */}
+          <path d="M34.4 45.6Q40.2 49.2 46 45.6" stroke="#6e3430" strokeWidth="1.4" strokeLinecap="round" fill="none" />
+          <path d="M33.6 44.8Q34 45.5 34.6 45.8M46.8 44.8Q46.4 45.5 45.8 45.8" stroke="#000" strokeOpacity="0.22" strokeWidth="0.9" strokeLinecap="round" fill="none" />
 
           {/* hair */}
           {style === 0 && (
@@ -208,16 +199,6 @@ function Person({ name, index, typing, leaving }) {
           )}
           {style !== 4 && <path d="M25 27Q40 21 55 27" stroke="#000" strokeOpacity="0.07" strokeWidth="3" strokeLinecap="round" fill="none" />}
 
-          {/* hand on the chin, drawn last: relaxed fist, index finger resting on the cheek */}
-          <path d="M47.8 52.8Q45.2 52.2 44.8 49.8" stroke={skin} strokeWidth="3.4" strokeLinecap="round" fill="none" />
-          <path d="M50.2 49.4L48.8 41.2" stroke={skin} strokeWidth="3.6" strokeLinecap="round" fill="none" />
-          <path d="M50.4 44.6L49.4 44.4M50.7 46.4L49.6 46.2" stroke={skinD} strokeWidth="0.7" strokeLinecap="round" fill="none" />
-          <ellipse cx="53.4" cy="51.6" rx="6.6" ry="5.2" fill={skin} />
-          <g fill={skin} stroke={skinD} strokeWidth="0.8" strokeOpacity="0.8">
-            <circle cx="51.4" cy="48.8" r="1.9" /><circle cx="54.2" cy="47.9" r="1.9" /><circle cx="57" cy="48.7" r="1.8" />
-          </g>
-          <path d="M49.4 53.6Q53.6 56.4 57.6 53" stroke={skinD} strokeWidth="1" strokeLinecap="round" fill="none" />
-          <ellipse cx="52.2" cy="51.4" rx="2.2" ry="1.1" fill="#fff" fillOpacity="0.2" />
         </svg>
       </span>
     </span>

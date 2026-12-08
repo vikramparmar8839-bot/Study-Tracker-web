@@ -521,7 +521,7 @@ export default function GroupChat({ chat, presence, seen }) {
             ? <div key={it.key} className="st-day"><span>{it.label}</span></div>
             : renderMessage(it)))}
 
-          <TypingPeek people={peekPeople} />
+          {peekPeople.length > 0 && <div className="gc-peek-spacer" aria-hidden="true" />}
         </div>
 
         {!atBottom && (
@@ -536,6 +536,8 @@ export default function GroupChat({ chat, presence, seen }) {
 
       {(error || actionError) && <p className="st-error">{error || actionError}</p>}
 
+      <div className="gc-form-wrap">
+      <TypingPeek people={peekPeople} />
       <form className="st-chat-form" onSubmit={submit}>
         <div className="st-emoji-wrap" ref={pickerRef}>
           <button
@@ -592,6 +594,7 @@ export default function GroupChat({ chat, presence, seen }) {
           <Icon d={ARROW_UP} />
         </button>
       </form>
+      </div>
     </div>
   );
 }
