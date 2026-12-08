@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import * as api from '../lib/api';
+import WeekGraph from './WeekGraph';
 import './social.css';
 import './Leaderboard.css';
 
@@ -24,9 +25,12 @@ const nameOf = (r) => (r.is_me ? 'You' : r.display_name);
 const pct = (value, max) => (max > 0 ? `${(value / max) * 100}%` : '0%');
 
 function Avatar({ row }) {
+  const [broken, setBroken] = useState(false);
   return (
     <span className="lb-avatar" style={{ '--accent': row.color }}>
-      {row.avatar_url ? <img src={row.avatar_url} alt="" /> : row.display_name?.[0]?.toUpperCase()}
+      {row.avatar_url && !broken
+        ? <img src={row.avatar_url} alt="" onError={() => setBroken(true)} />
+        : row.display_name?.[0]?.toUpperCase()}
     </span>
   );
 }
@@ -160,10 +164,11 @@ function prepare(rows, last) {
       paceSec: l?.same_point_sec == null ? null : Number(l.same_point_sec),
     };
   });
+  const hadLastWeek = list.some((o) => o.lastSec > 0);
   return list.map((r) => ({
     ...r,
     // positive = climbed since last week
-    move: last ? 1 + list.filter((o) => o.lastSec > r.lastSec).length - r.rank : null,
+    move: hadLastWeek ? 1 + list.filter((o) => o.lastSec > r.lastSec).length - r.rank : null,
   }));
 }
 
@@ -267,6 +272,7 @@ export default function Leaderboard() {
             {rival && <HeadToHead me={me} rival={rival} hasLast={current.hasLast} />}
           </div>
 
+          {current.hasLast && <WeekGraph rows={rows} fmt={fmtDuration} />}
           {current.hasLast && <WeekCompare rows={rows} />}
         </div>
       )}
