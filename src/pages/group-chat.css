@@ -1,10 +1,20 @@
-.st-chat-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
+/* ==========================================================================
+   group-chat.css  -  StudyTrack group chat (glass / blue + teal)
+   Pairs with GroupChat.jsx. Every class used in that file is styled here.
+   ========================================================================== */
+
+.gc {
+  --gc-blue: #4f8cff;
+  --gc-teal: #2dd4bf;
+  --gc-grad: linear-gradient(135deg, #4f8cff 0%, #2dd4bf 100%);
+  --gc-glass: rgba(255, 255, 255, 0.07);
+  --gc-glass-strong: rgba(255, 255, 255, 0.11);
+  --gc-border: rgba(255, 255, 255, 0.12);
+  --gc-text-dim: rgba(255, 255, 255, 0.55);
+  --gc-danger: #ff5d7a;
 }
 
+/* ---------- shell + header ---------- */
 .st-chat {
   margin-top: 12px;
   display: flex;
@@ -12,37 +22,136 @@
   gap: 10px;
 }
 
+.st-chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.st-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #7ff0e0;
+  background: rgba(45, 212, 191, 0.12);
+  border: 1px solid rgba(45, 212, 191, 0.3);
+}
+.st-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gc-teal, #2dd4bf);
+  box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.6);
+  animation: gc-pulse 1.8s ease-out infinite;
+}
+@keyframes gc-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.55); }
+  70%  { box-shadow: 0 0 0 7px rgba(45, 212, 191, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(45, 212, 191, 0); }
+}
+
+/* ---------- message list ---------- */
+.st-chat-stage { position: relative; }
+
 .st-chat-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  height: 280px;
+  gap: 0;
+  height: 340px;
   overflow-y: auto;
-  padding: 12px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 14px 12px;
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(79, 140, 255, 0.10), transparent 60%),
+    radial-gradient(120% 80% at 100% 100%, rgba(45, 212, 191, 0.09), transparent 60%),
+    rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--gc-border, rgba(255, 255, 255, 0.12));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  overscroll-behavior: contain;
+}
+.st-chat-list::-webkit-scrollbar { width: 6px; }
+.st-chat-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
 }
 
 .st-chat-note {
   margin: auto;
   font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--gc-text-dim, rgba(255, 255, 255, 0.55));
 }
 
-/* one message row: avatar (others only) + bubble column */
+.gc-empty {
+  margin: auto;
+  text-align: center;
+  color: var(--gc-text-dim, rgba(255, 255, 255, 0.55));
+}
+.gc-empty span { font-size: 2rem; display: block; margin-bottom: 4px; }
+.gc-empty p { margin: 0; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
+.gc-empty small { font-size: 0.8rem; }
+
+/* ---------- day dividers ---------- */
+.st-day {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 8px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+.st-day::before,
+.st-day::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+}
+.st-day:first-child { margin-top: 0; }
+
+/* ---------- one message row ---------- */
 .st-msg-row {
   display: flex;
   align-items: flex-end;
   gap: 8px;
   max-width: 88%;
   align-self: flex-start;
+  margin-top: 2px;            /* tight inside a cluster */
 }
+.st-msg-row.first { margin-top: 12px; }   /* space between clusters */
 .st-msg-row.mine { align-self: flex-end; }
+
+.st-msg-row .st-avatar,
+.st-msg-row > :first-child:not(.st-msg) {
+  flex: none;
+}
 .st-msg-row .st-avatar {
   width: 28px;
   height: 28px;
-  margin-bottom: 16px; /* line up with the bubble, above the time */
+  margin-bottom: 16px;        /* sit level with the bubble, above the time */
+}
+.st-avatar-gap {
+  flex: none;
+  width: 28px;
+}
+
+.st-msg-row.fresh { animation: gc-pop 0.22s ease-out both; }
+@keyframes gc-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
 }
 
 .st-msg {
@@ -56,74 +165,382 @@
 
 .st-msg-name {
   font-size: 0.72rem;
-  font-weight: 600;
-  color: #aeb0ff;
-  padding-left: 4px;
+  font-weight: 700;
+  padding-left: 6px;
+  margin-bottom: 1px;
 }
 
+/* bubble + hover actions sit on one line */
+.st-bubble-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* ---------- bubbles ---------- */
 .st-msg-bubble {
-  padding: 8px 12px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.09);
+  padding: 8px 13px;
+  border-radius: 18px;
+  background: var(--gc-glass-strong, rgba(255, 255, 255, 0.11));
+  border: 1px solid var(--gc-border, rgba(255, 255, 255, 0.12));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   color: inherit;
   font-size: 0.92rem;
-  line-height: 1.35;
+  line-height: 1.38;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  min-width: 0;
 }
+
 .st-msg.mine .st-msg-bubble {
-  background: #6f6ff7;
+  background: var(--gc-grad, linear-gradient(135deg, #4f8cff, #2dd4bf));
+  border-color: transparent;
   color: #fff;
+  box-shadow: 0 4px 14px rgba(45, 140, 220, 0.28);
+  cursor: pointer;
 }
+.st-msg.mine .st-msg-bubble:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 2px;
+}
+
+/* cluster corners: the side facing the avatar/edge is tighter,
+   and the last bubble gets a small "tail" */
+.st-msg-row:not(.mine):not(.first) .st-msg-bubble { border-top-left-radius: 6px; }
+.st-msg-row:not(.mine):not(.last)  .st-msg-bubble { border-bottom-left-radius: 6px; }
+.st-msg-row:not(.mine).last        .st-msg-bubble { border-bottom-left-radius: 4px; }
+
+.st-msg-row.mine:not(.first) .st-msg-bubble { border-top-right-radius: 6px; }
+.st-msg-row.mine:not(.last)  .st-msg-bubble { border-bottom-right-radius: 6px; }
+.st-msg-row.mine.last        .st-msg-bubble { border-bottom-right-radius: 4px; }
 
 .st-msg-time {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   color: rgba(255, 255, 255, 0.4);
+  padding: 0 6px;
+  margin-top: 1px;
+}
+
+/* a message that is only 1-3 emojis: big, no bubble */
+.st-msg-bubble.emoji-only,
+.st-msg.mine .st-msg-bubble.emoji-only {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   padding: 0 4px;
+  font-size: 2.1rem;
+  line-height: 1.15;
+  border-radius: 0;
 }
 
-.st-chat-form {
+/* ---------- shared small buttons ---------- */
+.gc-b {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  margin: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gc-b:disabled { cursor: not-allowed; }
+.gc-b:focus-visible {
+  outline: 2px solid var(--gc-teal, #2dd4bf);
+  outline-offset: 2px;
+}
+
+/* ---------- edit / delete actions (my messages only) ---------- */
+.gc-actions {
   display: flex;
-  gap: 8px;
+  gap: 4px;
+  opacity: 0;
+  transform: translateX(4px);
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
-.st-chat-form input { flex: 1; }
+.st-msg-row:hover .gc-actions,
+.st-msg-row.active .gc-actions,
+.st-msg-row:focus-within .gc-actions {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
 
-/* unread counter on the chat button */
-.st-badge {
+.gc-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  margin-left: 8px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: #ff5d7a;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--gc-glass-strong, rgba(255, 255, 255, 0.11));
+  border: 1px solid var(--gc-border, rgba(255, 255, 255, 0.12));
+  color: rgba(255, 255, 255, 0.8);
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.gc-icon:hover {
+  background: rgba(45, 212, 191, 0.22);
   color: #fff;
-  font-size: 0.72rem;
-  font-weight: 700;
+  transform: scale(1.08);
+}
+.gc-icon.gc-danger:hover {
+  background: rgba(255, 93, 122, 0.25);
+  color: #ffb3c1;
+}
+
+/* ---------- inline edit box ---------- */
+.gc-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: min(260px, 70vw);
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--gc-glass-strong, rgba(255, 255, 255, 0.11));
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.12);
+}
+.gc .gc-edit-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--gc-border, rgba(255, 255, 255, 0.12));
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+  font: inherit;
+  font-size: 0.92rem;
+  outline: none;
+}
+.gc .gc-edit-input:focus { border-color: var(--gc-teal, #2dd4bf); }
+
+.gc-edit-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.gc-hint {
+  margin-right: auto;
+  font-size: 0.66rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.gc-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: var(--gc-glass-strong, rgba(255, 255, 255, 0.11));
+  border: 1px solid var(--gc-border, rgba(255, 255, 255, 0.12));
+  color: rgba(255, 255, 255, 0.85);
+  transition: background 0.15s ease;
+}
+.gc-chip:hover:not(:disabled) { background: rgba(255, 255, 255, 0.2); }
+.gc-chip:disabled { opacity: 0.4; }
+
+.gc-save {
+  background: var(--gc-grad, linear-gradient(135deg, #4f8cff, #2dd4bf));
+  border-color: transparent;
+  color: #fff;
+}
+.gc-save:hover:not(:disabled) { background: var(--gc-grad, linear-gradient(135deg, #4f8cff, #2dd4bf)); filter: brightness(1.1); }
+
+/* ---------- delete confirmation ---------- */
+.gc-confirm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  background: rgba(255, 93, 122, 0.12);
+  border: 1px solid rgba(255, 93, 122, 0.35);
+  animation: gc-pop 0.18s ease-out both;
+}
+.gc-confirm span { margin-right: 2px; color: rgba(255, 255, 255, 0.9); }
+.gc-del {
+  background: var(--gc-danger, #ff5d7a);
+  border-color: transparent;
+  color: #fff;
+}
+.gc-del:hover:not(:disabled) { background: #ff7a92; }
+
+/* ---------- "jump to latest" pill ---------- */
+.gc-jump-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.gc-jump {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(20, 28, 44, 0.85);
+  border: 1px solid rgba(45, 212, 191, 0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  animation: gc-pop 0.2s ease-out both;
+}
+.gc-jump:hover { border-color: var(--gc-teal, #2dd4bf); }
+
+/* ---------- typing indicator ---------- */
+.st-typing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 2px 4px 2px 36px;   /* lines up with bubbles (avatar column) */
+  font-size: 0.75rem;
+  color: var(--gc-text-dim, rgba(255, 255, 255, 0.55));
+}
+.st-typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 11px;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--gc-glass-strong, rgba(255, 255, 255, 0.11));
+  border: 1px solid var(--gc-border, rgba(255, 255, 255, 0.12));
+}
+.st-typing-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gc-teal, #2dd4bf);
+  animation: st-typing-bounce 1.2s ease-in-out infinite;
+}
+.st-typing-dots i:nth-child(2) { animation-delay: 0.15s; }
+.st-typing-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes st-typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30%           { transform: translateY(-4px); opacity: 1; }
+}
+
+/* ---------- error ---------- */
+.st-error {
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  color: #ffc2cd;
+  background: rgba(255, 93, 122, 0.12);
+  border: 1px solid rgba(255, 93, 122, 0.3);
+}
+
+/* ---------- input bar: one rounded glass pill ---------- */
+.st-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--gc-glass, rgba(255, 255, 255, 0.07));
+  border: 1px solid var(--gc-border, rgba(255, 255, 255, 0.12));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.st-chat-form:focus-within {
+  border-color: rgba(45, 212, 191, 0.65);
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.16), 0 0 18px rgba(45, 212, 191, 0.22);
+}
+
+.gc .gc-input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.93rem;
+  outline: none;
+}
+.gc .gc-input::placeholder { color: rgba(255, 255, 255, 0.4); }
+
+.gc-emoji {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.08);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.gc-emoji:hover,
+.gc-emoji[aria-expanded='true'] {
+  background: rgba(45, 212, 191, 0.22);
+  transform: scale(1.06);
+}
+
+.gc-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--gc-grad, linear-gradient(135deg, #4f8cff, #2dd4bf));
+  box-shadow: 0 4px 14px rgba(45, 180, 210, 0.4);
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+.gc-send svg { width: 18px; height: 18px; }
+.gc-send:hover:not(:disabled) { transform: scale(1.07); filter: brightness(1.08); }
+.gc-send:active:not(:disabled) { transform: scale(0.95); }
+.gc-send:disabled {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.35);
+  box-shadow: none;
 }
 
 /* ---------- emoji picker ---------- */
 .st-emoji-wrap { position: relative; }
 
-.st-emoji-btn {
-  padding: 0 12px;
-  font-size: 1.15rem;
-  line-height: 1;
-}
-
 .st-emoji-panel {
   position: absolute;
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + 12px);
   left: 0;
   z-index: 20;
   width: 272px;
+  max-width: calc(100vw - 40px);
   padding: 8px;
-  border-radius: 14px;
-  background: rgba(24, 24, 36, 0.97);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  border-radius: 16px;
+  background: rgba(20, 24, 38, 0.96);
+  border: 1px solid var(--gc-border, rgba(255, 255, 255, 0.12));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: gc-pop 0.16s ease-out both;
 }
 
 .st-emoji-tabs {
@@ -133,19 +550,17 @@
   margin-bottom: 6px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
-
 .st-emoji-tab {
   flex: 1;
-  padding: 4px 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
+  padding: 5px 0;
+  border-radius: 10px;
   font-size: 1.05rem;
-  cursor: pointer;
   opacity: 0.55;
+  transition: background 0.15s ease, opacity 0.15s ease;
 }
+.st-emoji-tab:hover { opacity: 0.9; }
 .st-emoji-tab.active {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(45, 212, 191, 0.2);
   opacity: 1;
 }
 
@@ -155,29 +570,29 @@
   gap: 2px;
   max-height: 150px;
   overflow-y: auto;
+  scrollbar-width: thin;
 }
-
 .st-emoji-item {
   padding: 4px 0;
-  border: 0;
   border-radius: 8px;
-  background: transparent;
   font-size: 1.25rem;
   line-height: 1.2;
-  cursor: pointer;
+  transition: background 0.12s ease, transform 0.12s ease;
 }
-.st-emoji-item:hover { background: rgba(255, 255, 255, 0.12); }
-
-/* a message that is only emojis */
-.st-msg-bubble.emoji-only,
-.st-msg.mine .st-msg-bubble.emoji-only {
-  background: transparent;
-  padding: 0 4px;
-  font-size: 2.1rem;
-  line-height: 1.15;
+.st-emoji-item:hover {
+  background: rgba(255, 255, 255, 0.14);
+  transform: scale(1.12);
 }
 
-/* unread bubble on the sidebar item */
+/* ---------- badges used elsewhere (chat button + sidebar item) ---------- */
+.st-chat-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.st-badge,
 .nav-badge {
   display: inline-flex;
   align-items: center;
@@ -191,39 +606,219 @@
   color: #fff;
   font-size: 0.72rem;
   font-weight: 700;
-  vertical-align: middle;
+}
+.nav-badge { vertical-align: middle; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 520px) {
+  .st-chat-list { height: 300px; padding: 12px 8px; }
+  .st-msg-row { max-width: 94%; }
+  .st-msg-bubble { font-size: 0.95rem; }
+  /* no hover on phones: actions show when the bubble is tapped (.active) */
+  .gc-icon { width: 32px; height: 32px; }
 }
 
-/* ---------- typing indicator ---------- */
-.st-typing {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 2px 4px;
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.55);
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .st-live i,
+  .st-typing-dots i,
+  .st-msg-row.fresh,
+  .gc-confirm,
+  .gc-jump,
+  .st-emoji-panel { animation: none; }
+  .gc-actions,
+  .gc-icon,
+  .gc-send,
+  .gc-emoji { transition: none; }
 }
-.st-typing-dots {
+
+/* ==========================================================================
+   Button hardening: beats the app's global `button { ... }` styles
+   (purple background, padding, fixed size) so chat buttons keep their look.
+   ========================================================================== */
+.gc button.gc-b {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  text-shadow: none;
+  letter-spacing: normal;
+  text-transform: none;
+  transform: none;
+  background-image: none;
+  background-color: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: 0;
+  line-height: 1;
+}
+.gc button.gc-b svg { display: block; pointer-events: none; }
+
+.gc button.gc-icon {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.09);
-}
-.st-typing-dots i {
-  width: 5px;
-  height: 5px;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.75);
-  animation: st-typing-bounce 1.2s ease-in-out infinite;
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.85);
 }
-.st-typing-dots i:nth-child(2) { animation-delay: 0.15s; }
-.st-typing-dots i:nth-child(3) { animation-delay: 0.3s; }
-@keyframes st-typing-bounce {
-  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
-  30%           { transform: translateY(-4px); opacity: 1; }
+.gc button.gc-icon:hover {
+  background-color: rgba(45, 212, 191, 0.25);
+  color: #fff;
+  transform: scale(1.08);
 }
-@media (prefers-reduced-motion: reduce) {
-  .st-typing-dots i { animation: none; }
+.gc button.gc-icon.gc-danger:hover {
+  background-color: rgba(255, 93, 122, 0.28);
+  color: #ffc2cd;
 }
+
+.gc button.gc-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.9);
+}
+.gc button.gc-chip.gc-save {
+  background-image: linear-gradient(135deg, #4f8cff, #2dd4bf);
+  border-color: transparent;
+  color: #fff;
+}
+.gc button.gc-chip.gc-del {
+  background-color: #ff5d7a;
+  border-color: transparent;
+  color: #fff;
+}
+.gc button.gc-chip:disabled { opacity: 0.4; }
+
+.gc button.gc-emoji {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+.gc button.gc-emoji:hover,
+.gc button.gc-emoji[aria-expanded='true'] { background-color: rgba(45, 212, 191, 0.22); }
+
+.gc button.gc-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: #fff;
+  background-image: linear-gradient(135deg, #4f8cff, #2dd4bf);
+  box-shadow: 0 4px 14px rgba(45, 180, 210, 0.4);
+}
+.gc button.gc-send:disabled {
+  background-image: none;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+}
+
+.gc button.gc-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #fff;
+  background-color: rgba(20, 28, 44, 0.9);
+  border: 1px solid rgba(45, 212, 191, 0.5);
+}
+
+.gc button.st-emoji-tab { flex: 1; padding: 5px 0; border-radius: 10px; font-size: 1.05rem; opacity: 0.55; }
+.gc button.st-emoji-tab.active { background-color: rgba(45, 212, 191, 0.2); opacity: 1; }
+.gc button.st-emoji-item { padding: 4px 0; border-radius: 8px; font-size: 1.25rem; line-height: 1.2; }
+.gc button.st-emoji-item:hover { background-color: rgba(255, 255, 255, 0.14); }
+
+/* ==========================================================================
+   Emoji button: remove the purple ring/fill coming from global button styles
+   (background, border, outline, box-shadow, focus/active/hover states).
+   ========================================================================== */
+.gc .st-emoji-wrap { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+
+.gc .st-emoji-wrap button.gc-emoji,
+.gc .st-emoji-wrap button.gc-emoji:hover,
+.gc .st-emoji-wrap button.gc-emoji:focus,
+.gc .st-emoji-wrap button.gc-emoji:active,
+.gc .st-emoji-wrap button.gc-emoji[aria-expanded='true'] {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent;
+  filter: none !important;
+  padding: 0 !important;
+  width: 38px;
+  height: 38px;
+  border-radius: 50% !important;
+  color: inherit;
+}
+/* subtle neutral hover only, no purple */
+.gc .st-emoji-wrap button.gc-emoji:hover,
+.gc .st-emoji-wrap button.gc-emoji[aria-expanded='true'] {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+/* keyboard focus: thin teal ring (not purple) */
+.gc .st-emoji-wrap button.gc-emoji:focus-visible {
+  box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.6) !important;
+}
+
+/* ==========================================================================
+   Softer, muted palette (replaces the bright blue-to-teal gradient).
+   Change --gc-mine-a / --gc-mine-b to re-tint everything at once.
+   ========================================================================== */
+.gc {
+  --gc-mine-a: #2e5f86;   /* deep steel blue */
+  --gc-mine-b: #286f78;   /* muted teal */
+  --gc-grad: linear-gradient(135deg, var(--gc-mine-a) 0%, var(--gc-mine-b) 100%);
+}
+
+.gc .st-msg.mine .st-msg-bubble {
+  background: var(--gc-grad);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+  color: #eef4f7;
+}
+.gc .st-msg.mine .st-msg-bubble.emoji-only {
+  background: transparent;
+  border-color: transparent;
+}
+
+.gc button.gc-send {
+  background-image: var(--gc-grad);
+  box-shadow: none;
+}
+.gc button.gc-send:hover:not(:disabled) { filter: brightness(1.12); }
+.gc button.gc-send:disabled { background-image: none; }
+
+.gc button.gc-chip.gc-save { background-image: var(--gc-grad); }
+
+/* calmer focus glow on the input pill and live pill */
+.st-chat-form:focus-within {
+  border-color: rgba(80, 160, 170, 0.55);
+  box-shadow: 0 0 0 3px rgba(80, 160, 170, 0.12);
+}
+.st-live {
+  color: #8fd8d0;
+  background: rgba(60, 150, 150, 0.14);
+  border-color: rgba(60, 150, 150, 0.32);
+}
+.st-live i { background: #4fb6ad; }

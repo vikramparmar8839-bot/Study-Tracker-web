@@ -28,16 +28,21 @@ function valuesFor(daily, userId) {
 }
 
 function LineChart({ last, now, today, fmt }) {
+  const [hover, setHover] = useState(null);
   const max = Math.max(...last, ...now, 3600); // at least a 1 hour scale
   const thisSoFar = now.slice(0, today + 1); // no line for days that haven't happened
   const x = (i) => i * 100 + 50; // centre of each day's column
   const y = (v) => 100 - (v / max) * 100;
   const line = (list) => list.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join(' ');
   const dot = (v, i) => ({ left: `${x(i) / 7}%`, top: `${y(v)}%` });
+  const hasNow = (i) => i <= today;
+  // tooltip sits above the higher of the day's two points, or below it when that point is near the top
+  const tipTop = hover === null ? 0 : Math.min(y(last[hover]), hasNow(hover) ? y(now[hover]) : 100);
+  const tipClass = hover === null ? '' : `${tipTop < 40 ? 'below' : ''} ${hover === 0 ? 'edge-l' : ''} ${hover === 6 ? 'edge-r' : ''}`;
 
   return (
     <>
-      <div className="wg-plot">
+      <div className="wg-plot" onMouseLeave={() => setHover(null)}>
         <span className="wg-scale">{fmt(max)}</span>
         <svg viewBox="0 0 700 100" preserveAspectRatio="none" aria-hidden="true">
           <defs>
@@ -51,8 +56,21 @@ function LineChart({ last, now, today, fmt }) {
           <path className="wg-line-last" d={line(last)} />
           <path className="wg-line-now" d={line(thisSoFar)} />
         </svg>
-        {last.map((v, i) => <i key={`l${i}`} className="wg-dot wg-last" style={dot(v, i)} />)}
-        {thisSoFar.map((v, i) => <i key={`n${i}`} className="wg-dot wg-now" style={dot(v, i)} />)}
+        {hover !== null && <i className="wg-guide blue" style={{ left: `${x(hover) / 7}%` }} />}
+        {last.map((v, i) => <i key={`l${i}`} className={`wg-dot wg-last ${hover === i ? 'hot' : ''}`} style={dot(v, i)} />)}
+        {thisSoFar.map((v, i) => <i key={`n${i}`} className={`wg-dot wg-now ${hover === i ? 'hot' : ''}`} style={dot(v, i)} />)}
+        <div className="wg-hits" style={{ gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' }}>
+          {DAYS.map((day, i) => (
+            <div key={day} className="wg-col" onMouseEnter={() => setHover(i)} onClick={() => setHover(i)} />
+          ))}
+        </div>
+        {hover !== null && (
+          <div className={`wg-tip ${tipClass}`} style={{ left: `${x(hover) / 7}%`, top: `${tipTop}%` }} role="status">
+            <strong>{DAYS[hover]}</strong>
+            <span><i className="wg-last" />Last week <b>{fmt(last[hover])}</b></span>
+            <span><i className="wg-now" />This week <b>{hasNow(hover) ? fmt(now[hover]) : '–'}</b></span>
+          </div>
+        )}
       </div>
       <div className="wg-days">
         {DAYS.map((day, i) => (

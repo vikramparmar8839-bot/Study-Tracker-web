@@ -24,6 +24,23 @@
 i.wg-last { background: #8b95a8; }
 i.wg-now { background: #7c9fd9; }
 
+.wg-col { height: 100%; cursor: pointer; }
+.wg-dot { transition: width .12s, height .12s, box-shadow .12s; }
+.wg-dot.hot { width: 12px; height: 12px; box-shadow: 0 0 0 4px rgba(148,163,184,.18); }
+.wg-dot.wg-now.hot { box-shadow: 0 0 0 4px rgba(124,159,217,.25); }
+.wg-guide.blue { background: rgba(124,159,217,.3); }
+.wg-tip { --tx: -50%; --ty: calc(-100% - 14px); position: absolute; z-index: 3; display: flex; flex-direction: column; gap: 4px;
+  padding: 8px 12px; font-size: 12px; white-space: nowrap; pointer-events: none; color: #e5e7eb;
+  background: rgba(20,25,36,.94); border: 1px solid rgba(148,163,184,.25); border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35); transform: translate(var(--tx), var(--ty)); }
+.wg-tip.below { --ty: 16px; }
+.wg-tip.edge-l { --tx: -12%; }
+.wg-tip.edge-r { --tx: -88%; }
+.wg-tip strong { font-size: 13px; }
+.wg-tip span { display: flex; align-items: center; }
+.wg-tip i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 3px; }
+.wg-tip b { margin-left: auto; padding-left: 14px; }
+
 .wg-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 14px; background: transparent;
   border: 1px solid rgba(148,163,184,.16); border-radius: 12px; }
 .wg-tabs button[aria-pressed] { flex: 1; width: auto; margin: 0; padding: 7px 4px; font: inherit; font-size: 13px;
