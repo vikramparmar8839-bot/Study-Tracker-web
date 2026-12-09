@@ -1,13 +1,12 @@
 import React from "react";
 
 /**
- * ChatMascot (group version, "peeking" style)
- * Each person in the chat peeks up from behind the top edge of the message box:
- * only the eyes and hair are visible (the rest is hidden behind the box),
- * with both hands resting on the edge and the fingers hooked over it.
+ * ChatMascot (group version)
+ * Each person in the chat pops up from behind the top edge of the message box,
+ * visible down to the chest, with both hands holding the edge of the box.
  *
  *  - not typing: both hands hold the edge of the box
- *  - typing:     right hand rises beside the head and waves, thought bubble appears
+ *  - typing:     right hand goes to the chin (thinking) and a thought bubble appears
  *
  * Put it right above the input bar inside a zero-height, position: relative anchor
  * (GroupChat.jsx already does this).
@@ -16,7 +15,7 @@ import React from "react";
 const SKIN = [["#f4d2b4", "#e3b290"], ["#eebf99", "#d9a27a"], ["#d6a07a", "#bb8260"], ["#b98560", "#9c6a49"]];
 const HAIR = [["#6b4630", "#4a2e1f"], ["#54402f", "#352619"], ["#8a5f3a", "#63401f"], ["#3a2f2b", "#201815"]];
 
-const EDGE = 74; // y (in the 150-wide viewBox) where the message box edge cuts the character
+const EDGE = 116; // y (in the 150-wide viewBox) where the box edge cuts the character: chest height
 
 function hashOf(str) {
   let h = 7;
@@ -24,7 +23,7 @@ function hashOf(str) {
   return h;
 }
 
-/* A hand holding the edge: back of the hand sits on the edge, fingers hang over it. Origin = the edge. */
+/* A small hand holding the edge: back of the hand on the edge, fingers hooked over it, thumb on the inner side (toward the other hand). Origin = the edge. */
 function GripHand({ x, flip = false, skin, skinD }) {
   return (
     <g transform={`translate(${x} ${EDGE}) scale(${flip ? -0.78 : 0.78} 0.78)`}>
@@ -33,7 +32,7 @@ function GripHand({ x, flip = false, skin, skinD }) {
         <rect key={i} x={fx - 2} y="-3" width="4" height="13" rx="2" fill={skin} />
       ))}
       <path d="M-4.1 2V9M0 2V9.5M4.1 2V9" stroke={skinD} strokeWidth="0.9" strokeLinecap="round" />
-      <ellipse cx="-10.6" cy="-5" rx="2.8" ry="4.4" fill={skin} transform="rotate(-24 -10.6 -5)" />
+      <ellipse cx="10.6" cy="-5" rx="2.8" ry="4.4" fill={skin} transform="rotate(24 10.6 -5)" />
     </g>
   );
 }
@@ -43,7 +42,9 @@ function Mascot({ name, typing, index, size }) {
   const [skin, skinD] = SKIN[h % SKIN.length];
   const [hair, hairD] = HAIR[Math.floor(h / 5) % HAIR.length];
   const hue = Math.floor(h / 31) % 360;
-  const sleeve = `hsl(${hue} 34% 46%)`;
+  const hood = `hsl(${hue} 34% 52%)`;
+  const hoodD = `hsl(${hue} 32% 42%)`;
+  const hoodS = `hsl(${hue} 32% 34%)`;
   const visibleH = (size * EDGE) / 150;
 
   return (
@@ -52,14 +53,32 @@ function Mascot({ name, typing, index, size }) {
       style={{ width: size, height: visibleH, zIndex: typing ? 5 : 1 }}
       title={name}
     >
-      {/* head: clipped at the box edge so only the top of the head peeks out */}
+      {/* character: clipped at the box edge, so it pops up to the chest */}
       <div className="cm-clip" style={{ animationDelay: `${index * 0.1}s` }}>
         <svg viewBox={`0 0 150 ${EDGE}`} width={size} height={visibleH} style={{ display: "block" }}>
+          {/* hoodie */}
+          <clipPath id={`cmb${h}`}><path d="M32 128 C32 106 46 95 75 95 C104 95 118 106 118 128 Z" /></clipPath>
+          <path d="M32 128 C32 106 46 95 75 95 C104 95 118 106 118 128 Z" fill={hood} />
+          <path d="M32 128 C32 109 38 100 50 97 C45 107 45 118 47 128 Z" fill={hoodS} opacity=".25" />
+          <path d="M56 94 C60 108 90 108 94 94 C88 100 62 100 56 94 Z" fill={hoodS} opacity=".55" />
+          <path d="M69 101 V115 M81 101 V115" stroke="#eef3ee" strokeWidth="2.2" strokeLinecap="round" opacity=".85" />
+
+          {/* idle arms: sleeves go down to the hands on the edge */}
+          <g clipPath={`url(#cmb${h})`}>
+            <path d="M45 98 L42 122" stroke={hoodD} strokeWidth="15" strokeLinecap="butt" />
+            <g className="cm-down">
+              <path d="M105 98 L108 122" stroke={hoodD} strokeWidth="15" strokeLinecap="butt" />
+            </g>
+          </g>
+
+          {/* neck, ears, head */}
+          <rect x="65" y="80" width="20" height="18" rx="8" fill={skinD} />
           <ellipse cx="44" cy="62" rx="6" ry="8" fill={skin} />
           <ellipse cx="106" cy="62" rx="6" ry="8" fill={skin} />
           <ellipse cx="45" cy="63" rx="2.6" ry="4" fill={skinD} opacity=".6" />
           <ellipse cx="105" cy="63" rx="2.6" ry="4" fill={skinD} opacity=".6" />
           <ellipse cx="75" cy="60" rx="31" ry="30" fill={skin} />
+          <path d="M75 90 C95 90 106 74 105 58 C101 76 92 84 75 84 C62 84 54 80 50 74 C54 84 62 90 75 90 Z" fill={skinD} opacity=".35" />
 
           {/* curly hair: dark layer behind, base layer on top */}
           <g fill={hairD}>
@@ -74,6 +93,7 @@ function Mascot({ name, typing, index, size }) {
             <circle cx="68" cy="40" r="8" /><circle cx="83" cy="39" r="8" /><circle cx="94" cy="44" r="6" />
           </g>
 
+          {/* face */}
           <g className="cm-eyes">
             <ellipse cx="63" cy="62" rx="3.4" ry="4.2" fill="#33241d" />
             <ellipse cx="87" cy="62" rx="3.4" ry="4.2" fill="#33241d" />
@@ -84,25 +104,20 @@ function Mascot({ name, typing, index, size }) {
           <ellipse cx="95" cy="72" rx="5" ry="3" fill="#e7897a" opacity=".2" />
           <path d="M68 76 Q75 81 82 76" stroke="#9a5546" strokeWidth="2" strokeLinecap="round" fill="none" />
 
-          {/* typing: right arm rises from behind the box beside the head and waves */}
+          {/* typing only: right arm comes up and the hand rests on the chin */}
           <g className="cm-up">
-            <g className="cm-wave">
-              <path d={`M114 ${EDGE + 8} L116 60`} stroke={sleeve} strokeWidth="11" strokeLinecap="butt" fill="none" />
-              <ellipse cx="116" cy="56" rx="7" ry="7" fill={skin} />
-              {[-4.5, -1.5, 1.5, 4.5].map((fx, i) => (
-                <rect key={i} x={116 + fx - 1.5} y={45 - (i === 0 || i === 3 ? 0 : 2)} width="3" height="10" rx="1.5" fill={skin} />
-              ))}
-              <ellipse cx="108.8" cy="57" rx="2.2" ry="3.6" fill={skin} transform="rotate(30 108.8 57)" />
-            </g>
+            <path d="M104 106 Q116 96 98 86" stroke={hoodD} strokeWidth="14" strokeLinecap="round" fill="none" />
+            <ellipse cx="92" cy="83" rx="7.5" ry="6.5" fill={skin} />
+            <path d="M88.4 79.5V84.5M92 78.5V84.5M95.6 79.5V84.5" stroke={skinD} strokeWidth="0.8" strokeLinecap="round" />
           </g>
         </svg>
       </div>
 
       {/* hands: drawn in front of the box so the fingers hook over its edge */}
       <svg className="cm-hands" viewBox={`0 0 150 ${EDGE}`} width={size} height={visibleH} overflow="visible">
-        <GripHand x={38} skin={skin} skinD={skinD} />
+        <GripHand x={42} skin={skin} skinD={skinD} />
         <g className="cm-down">
-          <GripHand x={112} flip skin={skin} skinD={skinD} />
+          <GripHand x={108} flip skin={skin} skinD={skinD} />
         </g>
       </svg>
 
@@ -135,30 +150,27 @@ const css = `
   display: flex; align-items: flex-end;
   z-index: 5; pointer-events: none; line-height: 0;
 }
-.cm-person { position: relative; flex: none; margin: 0 -14px; }
+.cm-person { position: relative; flex: none; margin: 0 -8px; }
 
-/* head is cut off at the box edge: only the top peeks out */
+/* cut off at the box edge: the character pops up from behind it */
 .cm-clip { position: absolute; inset: 0; overflow: hidden; }
 .cm-clip svg { animation: cm-rise .5s cubic-bezier(.2,1.3,.4,1) both; animation-delay: inherit; }
 .cm-hands { position: absolute; left: 0; top: 0; animation: cm-hands-in .3s ease-out .25s both; }
 @keyframes cm-rise { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes cm-hands-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-.cm-up   { opacity: 0; transform: translateY(16px); }
+/* typing: right hand moves from the box edge to the chin */
+.cm-up   { opacity: 0; transform: translateY(10px); }
 .cm-down { opacity: 1; }
 .cm-up, .cm-down { transition: opacity .25s ease, transform .25s ease; }
 .is-typing .cm-up   { opacity: 1; transform: none; }
 .is-typing .cm-down { opacity: 0; transform: translateY(6px); }
 
-.cm-wave { transform-box: fill-box; transform-origin: 50% 100%; }
-.is-typing .cm-wave { animation: cm-wave 1s ease-in-out infinite; }
-@keyframes cm-wave { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
-
 .cm-eyes { transform-origin: 75px 62px; animation: cm-blink 4.5s infinite; }
 @keyframes cm-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
 
 .cm-bubble {
-  position: absolute; top: -28px; left: 66%;
+  position: absolute; top: -24px; left: 66%;
   display: flex; gap: 4px; align-items: center;
   padding: 7px 11px; border-radius: 14px;
   background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.3);
@@ -174,6 +186,6 @@ const css = `
 .cm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 @media (prefers-reduced-motion: reduce) {
-  .cm-eyes, .cm-bubble span, .cm-clip svg, .cm-hands, .cm-wave { animation: none !important; }
+  .cm-eyes, .cm-bubble span, .cm-clip svg, .cm-hands { animation: none !important; }
 }
 `;
