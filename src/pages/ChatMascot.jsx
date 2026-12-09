@@ -21,8 +21,9 @@ import React from "react";
  *   </div>
  */
 
-const SKIN = [["#fbd8bb", "#eaaf86"], ["#f2c29b", "#d99a72"], ["#d9a077", "#b87c55"], ["#b9835c", "#946141"]];
-const HAIR = [["#7a4e34", "#4a2c1d"], ["#5b4636", "#2f2219"], ["#a0703f", "#6e4624"], ["#3a2e2a", "#1a1412"]];
+/* flat, matte colours: [base, shade] */
+const SKIN = [["#f4d2b4", "#e3b290"], ["#eebf99", "#d9a27a"], ["#d6a07a", "#bb8260"], ["#b98560", "#9c6a49"]];
+const HAIR = [["#6b4630", "#4a2e1f"], ["#54402f", "#352619"], ["#8a5f3a", "#63401f"], ["#3a2f2b", "#201815"]];
 
 function hashOf(str) {
   let h = 7;
@@ -35,8 +36,9 @@ function Hand({ x, y, flip = false, skin, skinD }) {
     <g transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`}>
       <ellipse cx="0" cy="-2" rx="11" ry="8" fill={skin} />
       {[-7, -2.5, 2, 6.5].map((fx, i) => (
-        <rect key={i} x={fx - 2.2} y="0" width="4.4" height="10" rx="2.2" fill={skin} stroke={skinD} strokeWidth="0.8" />
+        <rect key={i} x={fx - 2.2} y="0" width="4.4" height="10" rx="2.2" fill={skin} />
       ))}
+      <path d="M-4.6 2V8M-0.1 2V8M4.4 2V8" stroke={skinD} strokeWidth="0.9" strokeLinecap="round" />
       <ellipse cx="-10" cy="-4" rx="3.5" ry="5" fill={skin} transform="rotate(-25 -10 -4)" />
     </g>
   );
@@ -44,14 +46,12 @@ function Hand({ x, y, flip = false, skin, skinD }) {
 
 function Mascot({ name, typing, index, size }) {
   const h = hashOf(name);
-  const [skinL, skinD] = SKIN[h % SKIN.length];
-  const [hairL, hairD] = HAIR[Math.floor(h / 5) % HAIR.length];
+  const [skin, skinD] = SKIN[h % SKIN.length];
+  const [hair, hairD] = HAIR[Math.floor(h / 5) % HAIR.length];
   const hue = Math.floor(h / 31) % 360;
-  const hoodL = `hsl(${hue} 45% 62%)`;
-  const hoodD = `hsl(${hue} 42% 45%)`;
-  const hoodS = `hsl(${hue} 40% 36%)`;
-  const id = `cm${h}`;
-  const skin = `url(#${id}s)`;
+  const hood = `hsl(${hue} 34% 52%)`;
+  const hoodD = `hsl(${hue} 32% 42%)`;
+  const hoodS = `hsl(${hue} 32% 34%)`;
 
   return (
     <div
@@ -60,42 +60,44 @@ function Mascot({ name, typing, index, size }) {
       title={name}
     >
       <svg viewBox="0 0 150 128" width={size} height={(size * 128) / 150} overflow="visible">
-        <defs>
-          <radialGradient id={`${id}s`} cx="40%" cy="35%" r="75%">
-            <stop offset="0" stopColor={skinL} /><stop offset="1" stopColor={skinD} />
-          </radialGradient>
-          <radialGradient id={`${id}h`} cx="40%" cy="30%" r="80%">
-            <stop offset="0" stopColor={hairL} /><stop offset="1" stopColor={hairD} />
-          </radialGradient>
-          <linearGradient id={`${id}t`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor={hoodL} /><stop offset="1" stopColor={hoodD} />
-          </linearGradient>
-        </defs>
+        {/* hoodie */}
+        <path d="M34 128 C34 102 48 94 75 94 C102 94 116 102 116 128 Z" fill={hood} />
+        <path d="M34 128 C34 108 40 99 52 96 C46 106 46 118 48 128 Z" fill={hoodS} opacity=".25" />
+        <path d="M56 93 C60 108 90 108 94 93 C88 99 62 99 56 93 Z" fill={hoodS} opacity=".55" />
+        <path d="M69 101 V115 M81 101 V115" stroke="#eef3ee" strokeWidth="2.2" strokeLinecap="round" opacity=".85" />
 
-        <path d="M34 128 C34 102 48 94 75 94 C102 94 116 102 116 128 Z" fill={`url(#${id}t)`} />
-        <path d="M58 94 C62 106 88 106 92 94 C88 100 62 100 58 94 Z" fill={hoodS} opacity=".55" />
-        <path d="M70 100 V114 M80 100 V114" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".75" />
-
-        <rect x="66" y="82" width="18" height="16" rx="7" fill={skinD} />
+        {/* neck, ears, head: flat skin, one soft shade */}
+        <rect x="65" y="80" width="20" height="18" rx="8" fill={skinD} />
         <ellipse cx="44" cy="62" rx="6" ry="8" fill={skin} />
         <ellipse cx="106" cy="62" rx="6" ry="8" fill={skin} />
+        <ellipse cx="45" cy="63" rx="2.6" ry="4" fill={skinD} opacity=".6" />
+        <ellipse cx="105" cy="63" rx="2.6" ry="4" fill={skinD} opacity=".6" />
         <ellipse cx="75" cy="60" rx="31" ry="30" fill={skin} />
+        <path d="M75 90 C95 90 106 74 105 58 C101 76 92 84 75 84 C62 84 54 80 50 74 C54 84 62 90 75 90 Z" fill={skinD} opacity=".35" />
 
-        <g fill={`url(#${id}h)`}>
-          <circle cx="50" cy="40" r="11" /><circle cx="62" cy="31" r="12" /><circle cx="77" cy="28" r="12" />
-          <circle cx="91" cy="32" r="12" /><circle cx="101" cy="42" r="10" /><circle cx="45" cy="52" r="7" />
-          <circle cx="106" cy="52" r="7" /><circle cx="70" cy="40" r="9" /><circle cx="86" cy="40" r="9" />
+        {/* curly hair: dark layer behind, base layer on top, no highlights */}
+        <g fill={hairD}>
+          <circle cx="51" cy="42" r="11" /><circle cx="63" cy="33" r="12" /><circle cx="78" cy="30" r="12" />
+          <circle cx="92" cy="34" r="12" /><circle cx="102" cy="44" r="10" />
+          <circle cx="46" cy="54" r="7" /><circle cx="105" cy="54" r="7" />
+        </g>
+        <g fill={hair}>
+          <circle cx="50" cy="39" r="10.5" /><circle cx="62" cy="30" r="11.5" /><circle cx="77" cy="27" r="11.5" />
+          <circle cx="91" cy="31" r="11.5" /><circle cx="101" cy="41" r="9.5" />
+          <circle cx="45" cy="51" r="6.5" /><circle cx="106" cy="51" r="6.5" />
+          <circle cx="68" cy="40" r="8" /><circle cx="83" cy="39" r="8" /><circle cx="94" cy="44" r="6" />
         </g>
 
+        {/* face: simple, matte */}
         <g className="cm-eyes">
-          <ellipse cx="63" cy="62" rx="4.2" ry="5" fill="#2b2230" />
-          <ellipse cx="87" cy="62" rx="4.2" ry="5" fill="#2b2230" />
-          <circle cx="64.4" cy="60.2" r="1.4" fill="#fff" /><circle cx="88.4" cy="60.2" r="1.4" fill="#fff" />
+          <ellipse cx="63" cy="62" rx="3.4" ry="4.2" fill="#33241d" />
+          <ellipse cx="87" cy="62" rx="3.4" ry="4.2" fill="#33241d" />
         </g>
-        <path d="M56 53 Q63 49 70 52 M80 52 Q87 49 94 53" stroke={hairD} strokeWidth="2.4" strokeLinecap="round" fill="none" />
-        <ellipse cx="55" cy="72" rx="5" ry="3" fill="#f08a7a" opacity=".35" />
-        <ellipse cx="95" cy="72" rx="5" ry="3" fill="#f08a7a" opacity=".35" />
-        <path d="M67 75 Q75 82 83 75" stroke="#8a4a3a" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+        <path d="M57 54 Q63 51 69 53 M81 53 Q87 51 93 54" stroke={hairD} strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        <path d="M73 66 Q75 70 77.5 69" stroke={skinD} strokeWidth="1.6" strokeLinecap="round" fill="none" />
+        <ellipse cx="55" cy="72" rx="5" ry="3" fill="#e7897a" opacity=".2" />
+        <ellipse cx="95" cy="72" rx="5" ry="3" fill="#e7897a" opacity=".2" />
+        <path d="M68 76 Q75 81 82 76" stroke="#9a5546" strokeWidth="2" strokeLinecap="round" fill="none" />
 
         {/* left hand: always holding the box */}
         <path d="M44 100 L26 120" stroke={hoodD} strokeWidth="15" strokeLinecap="round" />
@@ -109,7 +111,8 @@ function Mascot({ name, typing, index, size }) {
         {/* ...and at the chin when typing */}
         <g className="cm-up">
           <path d="M106 102 Q118 92 96 82" stroke={hoodD} strokeWidth="15" strokeLinecap="round" fill="none" />
-          <ellipse cx="93" cy="80" rx="8" ry="7" fill={skin} stroke={skinD} strokeWidth="1" />
+          <ellipse cx="93" cy="80" rx="8" ry="7" fill={skin} />
+          <path d="M89 76V82M93 75V82M97 76V82" stroke={skinD} strokeWidth="0.9" strokeLinecap="round" />
         </g>
       </svg>
 
