@@ -351,3 +351,146 @@
     align-self: center;
   }
 }
+
+
+/* =========================================================
+   LIGHT THEME for groups-status.css + social.css
+   (group timer, status chips, leaderboard rows, Nudge, glass cards)
+   Only applies in the light theme.
+   ========================================================= */
+
+/* ---------- Glass cards from social.css (grey 16% fill looked muddy) ---------- */
+:root[data-studytrack-theme="light"] .glass {
+  background: var(--card);
+  border-color: var(--border);
+  box-shadow: 0 1px 2px rgba(43, 38, 32, 0.04), 0 8px 24px rgba(43, 38, 32, 0.06);
+}
+
+/* ---------- Group timer: the clock was white-to-lavender text, invisible on light ---------- */
+:root[data-studytrack-theme="light"] .st-group .st-timer {
+  background: var(--card);
+  border-color: var(--border);
+}
+:root[data-studytrack-theme="light"] .st-group .st-clock {
+  background: linear-gradient(180deg, var(--text), var(--accent-text));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ---------- Status chips ---------- */
+:root[data-studytrack-theme="light"] .st-status {
+  background: rgba(43, 38, 32, 0.05);
+  border-color: var(--border-strong);
+  color: var(--muted);
+}
+:root[data-studytrack-theme="light"] .st-status::before {
+  background: rgba(43, 38, 32, 0.35);
+}
+:root[data-studytrack-theme="light"] .st-status.focus {
+  background: rgba(var(--accent-rgb), 0.12);
+  border-color: rgba(var(--accent-rgb), 0.35);
+  color: var(--accent-text);
+}
+:root[data-studytrack-theme="light"] .st-status.focus::before {
+  background: var(--accent);
+}
+:root[data-studytrack-theme="light"] .st-status.break,
+:root[data-studytrack-theme="light"] .st-status.idle.online {
+  background: rgba(18, 163, 110, 0.12);
+  border-color: rgba(18, 163, 110, 0.35);
+  color: var(--green);
+}
+:root[data-studytrack-theme="light"] .st-status.break::before,
+:root[data-studytrack-theme="light"] .st-status.idle.online::before {
+  background: #12a36e;
+}
+
+/* ---------- Rank badges ---------- */
+:root[data-studytrack-theme="light"] .st-rank {
+  color: var(--muted);
+  background: rgba(43, 38, 32, 0.06);
+}
+:root[data-studytrack-theme="light"] .st-rank.none { color: var(--faint); }
+
+/* ---------- Leaderboard rows ---------- */
+:root[data-studytrack-theme="light"] .st-board.compact li {
+  background: var(--card);
+  border-color: var(--border);
+}
+:root[data-studytrack-theme="light"] .st-board.compact li:hover {
+  background: var(--card-solid);
+}
+:root[data-studytrack-theme="light"] .st-board.compact li.me {
+  background: rgba(var(--accent-rgb), 0.08);
+  border-color: rgba(var(--accent-rgb), 0.35);
+}
+:root[data-studytrack-theme="light"] .st-board.compact li.me strong {
+  color: var(--accent-text);
+}
+
+/* ---------- Invite code, Copy, Leave ---------- */
+:root[data-studytrack-theme="light"] .st-code-row code,
+:root[data-studytrack-theme="light"] .st-group code {
+  background: rgba(43, 38, 32, 0.06);
+  color: var(--text);
+}
+:root[data-studytrack-theme="light"] .st-leave:hover,
+:root[data-studytrack-theme="light"] .st-leave.danger {
+  color: var(--red);
+  border-color: rgba(184, 50, 50, 0.4);
+  background: rgba(184, 50, 50, 0.08);
+}
+
+/* ---------- "This week" total chip ---------- */
+:root[data-studytrack-theme="light"] .st-total {
+  color: var(--accent-text);
+  background: rgba(var(--accent-rgb), 0.12);
+}
+
+/* ---------- Tabs, inputs, messages (social.css) ---------- */
+:root[data-studytrack-theme="light"] .st-tabs {
+  background: rgba(43, 38, 32, 0.06);
+}
+:root[data-studytrack-theme="light"] .st-tabs button {
+  color: var(--muted);
+  opacity: 1;
+}
+:root[data-studytrack-theme="light"] .st-tabs button.active {
+  background: var(--card-solid);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(43, 38, 32, 0.14);
+}
+:root[data-studytrack-theme="light"] .st-page input,
+:root[data-studytrack-theme="light"] .st-page select {
+  background: var(--card-solid);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+:root[data-studytrack-theme="light"] .st-error { color: var(--red); }
+:root[data-studytrack-theme="light"] .st-ok { color: var(--green); }
+:root[data-studytrack-theme="light"] .st-who small,
+:root[data-studytrack-theme="light"] .st-list small {
+  color: var(--muted);
+  opacity: 1;
+}
+:root[data-studytrack-theme="light"] .st-bar {
+  background: rgba(43, 38, 32, 0.10);
+}
+
+/* ---------- Nudge button (the label was white on white) ---------- */
+:root[data-studytrack-theme="light"] .st-nudge {
+  color: var(--text) !important;
+}
+:root[data-studytrack-theme="light"] .st-nudge > button,
+:root[data-studytrack-theme="light"] button.st-nudge {
+  background: var(--card-solid) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border-strong) !important;
+  box-shadow: 0 1px 2px rgba(43, 38, 32, 0.08) !important;
+  opacity: 1 !important;
+}
+:root[data-studytrack-theme="light"] .st-nudge > button:hover,
+:root[data-studytrack-theme="light"] button.st-nudge:hover {
+  background: var(--surface-3) !important;
+}

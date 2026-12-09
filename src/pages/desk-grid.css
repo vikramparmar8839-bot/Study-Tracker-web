@@ -349,3 +349,146 @@
   .dk-tile { --dk-bleed: 14px; }
   .dk-decor-wrap { display: none; }
 }
+
+
+/* =========================================================
+   LIGHT THEME for desk-grid.css (study room, desks, view toggle)
+   Paste at the VERY END of desk-grid.css.
+   desk-grid.css was drawn for a dark UI (white strokes at 50% alpha,
+   white text at 50% alpha), so on light it nearly disappears.
+   These rules only apply in the light theme.
+   ========================================================= */
+
+/* ---------- View toggle (List / Desks) ---------- */
+:root[data-studytrack-theme="light"] .st-view-toggle {
+  background: rgba(43, 38, 32, 0.05);
+  border-color: var(--border-strong);
+}
+:root[data-studytrack-theme="light"] .st-view-toggle button {
+  color: var(--muted);
+}
+:root[data-studytrack-theme="light"] .st-view-toggle button:hover {
+  color: var(--text);
+  background: transparent;
+}
+:root[data-studytrack-theme="light"] .st-view-toggle button.active {
+  background: var(--card-solid);
+  color: var(--accent-text);
+  box-shadow: 0 1px 3px rgba(43, 38, 32, 0.14);
+}
+
+/* The "12h 21m together this week" chip next to the toggle */
+:root[data-studytrack-theme="light"] .st-week-tools > :not(.st-view-toggle) {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: rgba(var(--accent-rgb), 0.25);
+  font-weight: 700;
+}
+
+/* ---------- Room, wall and floor ---------- */
+:root[data-studytrack-theme="light"] .dk-room {
+  border-color: var(--border);
+  background: rgba(43, 38, 32, 0.025);
+}
+:root[data-studytrack-theme="light"] .dk-floor {
+  background: rgba(43, 38, 32, 0.16);
+}
+:root[data-studytrack-theme="light"] .dk-floor::after {
+  background: linear-gradient(180deg, rgba(43, 38, 32, 0.05), transparent);
+}
+
+/* ---------- Tiles: coloured glow behind each desk ---------- */
+:root[data-studytrack-theme="light"] .dk-tile:hover {
+  background-color: rgba(43, 38, 32, 0.03);
+}
+:root[data-studytrack-theme="light"] .dk-tile.me {
+  background: radial-gradient(75% 52% at 50% 30%, rgba(var(--accent-rgb), 0.12), transparent 72%);
+}
+:root[data-studytrack-theme="light"] .dk-tile.focus {
+  background: radial-gradient(75% 52% at 50% 30%, rgba(234, 138, 20, 0.16), transparent 72%);
+}
+:root[data-studytrack-theme="light"] .dk-tile.break {
+  background: radial-gradient(75% 52% at 50% 30%, rgba(18, 163, 110, 0.14), transparent 72%);
+}
+
+/* Offline members: dimmed, but still readable */
+:root[data-studytrack-theme="light"] .dk-tile.offline .dk-scene,
+:root[data-studytrack-theme="light"] .dk-tile.offline .dk-who,
+:root[data-studytrack-theme="light"] .dk-tile.offline .dk-time,
+:root[data-studytrack-theme="light"] .dk-tile.offline .dk-sub,
+:root[data-studytrack-theme="light"] .dk-tile.offline .dk-medal {
+  opacity: 0.8;
+}
+
+/* ---------- Desk drawing colours (strokes use --c) ---------- */
+:root[data-studytrack-theme="light"] .dk-tile {
+  --c: rgba(43, 38, 32, 0.5);
+  --lamp: none;
+}
+:root[data-studytrack-theme="light"] .dk-tile.online {
+  --c: #5b5fd6;
+  --lamp: rgba(245, 170, 40, 0.75);
+}
+:root[data-studytrack-theme="light"] .dk-tile.focus {
+  --c: #c46a00;
+  --lamp: #e8890c;
+}
+:root[data-studytrack-theme="light"] .dk-tile.break {
+  --c: #0b8a5a;
+  --lamp: #12a36e;
+}
+:root[data-studytrack-theme="light"] .dk-tile.offline {
+  --c: rgba(43, 38, 32, 0.42);
+}
+
+:root[data-studytrack-theme="light"] .dk-art .dk-top { fill: rgba(43, 38, 32, 0.06); }
+:root[data-studytrack-theme="light"] .dk-art .dk-book { fill: rgba(43, 38, 32, 0.06); }
+:root[data-studytrack-theme="light"] .dk-art .dk-mug rect { fill: rgba(18, 163, 110, 0.18); }
+:root[data-studytrack-theme="light"] .dk-art .dk-paper-bg { fill: var(--card-solid); }       /* was a near-black block */
+:root[data-studytrack-theme="light"] .dk-art .dk-paper { fill: rgba(43, 38, 32, 0.06); }
+:root[data-studytrack-theme="light"] .dk-art-focus .dk-pen { stroke: #8a4b00; }
+:root[data-studytrack-theme="light"] .dk-art .dk-cone { opacity: 0.22; }
+
+/* ---------- Names, times and status text ---------- */
+:root[data-studytrack-theme="light"] .dk-name { color: var(--text); font-weight: 600; }
+:root[data-studytrack-theme="light"] .dk-tile.me .dk-name { color: var(--accent-text); }
+:root[data-studytrack-theme="light"] .dk-you {
+  color: var(--accent-text);
+  background: rgba(var(--accent-rgb), 0.14);
+}
+:root[data-studytrack-theme="light"] .dk-time { color: var(--text); }
+:root[data-studytrack-theme="light"] .dk-tile.focus .dk-time { color: var(--amber); }
+:root[data-studytrack-theme="light"] .dk-tile.break .dk-time { color: var(--green); }
+
+:root[data-studytrack-theme="light"] .dk-sub { color: var(--muted); }
+:root[data-studytrack-theme="light"] .dk-tile.focus .dk-sub { color: var(--amber); }
+:root[data-studytrack-theme="light"] .dk-tile.break .dk-sub,
+:root[data-studytrack-theme="light"] .dk-tile.online .dk-sub { color: var(--green); font-weight: 600; }
+
+/* ---------- Furniture: window, moon, plant ---------- */
+:root[data-studytrack-theme="light"] .dk-decor { stroke: rgba(43, 38, 32, 0.3); }
+:root[data-studytrack-theme="light"] .dk-decor .dk-night { fill: rgba(var(--accent-rgb), 0.10); }
+:root[data-studytrack-theme="light"] .dk-decor .dk-moon { fill: rgba(232, 160, 30, 0.85); }
+:root[data-studytrack-theme="light"] .dk-decor .dk-star { fill: rgba(var(--accent-rgb), 0.7); }
+:root[data-studytrack-theme="light"] .dk-decor .dk-leaf {
+  stroke: rgba(11, 138, 90, 0.75);
+  fill: rgba(18, 163, 110, 0.14);
+}
+:root[data-studytrack-theme="light"] .dk-decor .dk-pot { fill: rgba(43, 38, 32, 0.07); }
+
+/* ---------- Nudge button and popup ---------- */
+:root[data-studytrack-theme="light"] .dk-tile .st-nudge > button {
+  background: var(--card-solid);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 1px 2px rgba(43, 38, 32, 0.06);
+}
+:root[data-studytrack-theme="light"] .dk-tile .st-nudge > button:hover {
+  background: var(--surface-3);
+}
+:root[data-studytrack-theme="light"] .dk-tile .st-nudge > [role="dialog"] {
+  background: var(--card-solid) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border-strong) !important;
+  box-shadow: 0 16px 40px rgba(43, 38, 32, 0.18) !important;
+}
