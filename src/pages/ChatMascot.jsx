@@ -3,11 +3,11 @@ import React from "react";
 /**
  * ChatMascot (group version, "peeking" style)
  * Each person in the chat peeks up from behind the top edge of the message box:
- * only the top of the head is visible (the rest is hidden behind the box),
+ * only the eyes and hair are visible (the rest is hidden behind the box),
  * with both hands resting on the edge and the fingers hooked over it.
  *
  *  - not typing: both hands hold the edge of the box
- *  - typing:     right hand lifts to the cheek and a thought bubble appears
+ *  - typing:     right hand rises beside the head and waves, thought bubble appears
  *
  * Put it right above the input bar inside a zero-height, position: relative anchor
  * (GroupChat.jsx already does this).
@@ -16,7 +16,7 @@ import React from "react";
 const SKIN = [["#f4d2b4", "#e3b290"], ["#eebf99", "#d9a27a"], ["#d6a07a", "#bb8260"], ["#b98560", "#9c6a49"]];
 const HAIR = [["#6b4630", "#4a2e1f"], ["#54402f", "#352619"], ["#8a5f3a", "#63401f"], ["#3a2f2b", "#201815"]];
 
-const EDGE = 86; // y (in the 150-wide viewBox) where the message box edge cuts the character
+const EDGE = 74; // y (in the 150-wide viewBox) where the message box edge cuts the character
 
 function hashOf(str) {
   let h = 7;
@@ -27,7 +27,7 @@ function hashOf(str) {
 /* A hand holding the edge: back of the hand sits on the edge, fingers hang over it. Origin = the edge. */
 function GripHand({ x, flip = false, skin, skinD }) {
   return (
-    <g transform={`translate(${x} ${EDGE}) scale(${flip ? -1 : 1} 1)`}>
+    <g transform={`translate(${x} ${EDGE}) scale(${flip ? -0.78 : 0.78} 0.78)`}>
       <ellipse cx="0" cy="-4" rx="10.5" ry="7.5" fill={skin} />
       {[-6.2, -2.1, 2.1, 6.2].map((fx, i) => (
         <rect key={i} x={fx - 2} y="-3" width="4" height="13" rx="2" fill={skin} />
@@ -84,20 +84,25 @@ function Mascot({ name, typing, index, size }) {
           <ellipse cx="95" cy="72" rx="5" ry="3" fill="#e7897a" opacity=".2" />
           <path d="M68 76 Q75 81 82 76" stroke="#9a5546" strokeWidth="2" strokeLinecap="round" fill="none" />
 
-          {/* typing: right arm comes up from behind the box, hand on the cheek */}
+          {/* typing: right arm rises from behind the box beside the head and waves */}
           <g className="cm-up">
-            <path d={`M118 ${EDGE + 16} Q116 84 100 80`} stroke={sleeve} strokeWidth="14" strokeLinecap="butt" fill="none" />
-            <ellipse cx="94" cy="78" rx="8.5" ry="7.5" fill={skin} />
-            <path d="M89.5 73V79M94 72V79M98.5 73V79" stroke={skinD} strokeWidth="0.9" strokeLinecap="round" />
+            <g className="cm-wave">
+              <path d={`M114 ${EDGE + 8} L116 60`} stroke={sleeve} strokeWidth="11" strokeLinecap="butt" fill="none" />
+              <ellipse cx="116" cy="56" rx="7" ry="7" fill={skin} />
+              {[-4.5, -1.5, 1.5, 4.5].map((fx, i) => (
+                <rect key={i} x={116 + fx - 1.5} y={45 - (i === 0 || i === 3 ? 0 : 2)} width="3" height="10" rx="1.5" fill={skin} />
+              ))}
+              <ellipse cx="108.8" cy="57" rx="2.2" ry="3.6" fill={skin} transform="rotate(30 108.8 57)" />
+            </g>
           </g>
         </svg>
       </div>
 
       {/* hands: drawn in front of the box so the fingers hook over its edge */}
       <svg className="cm-hands" viewBox={`0 0 150 ${EDGE}`} width={size} height={visibleH} overflow="visible">
-        <GripHand x={34} skin={skin} skinD={skinD} />
+        <GripHand x={38} skin={skin} skinD={skinD} />
         <g className="cm-down">
-          <GripHand x={116} flip skin={skin} skinD={skinD} />
+          <GripHand x={112} flip skin={skin} skinD={skinD} />
         </g>
       </svg>
 
@@ -106,7 +111,7 @@ function Mascot({ name, typing, index, size }) {
   );
 }
 
-export default function ChatMascot({ people = [], left = 20, size = 100 }) {
+export default function ChatMascot({ people = [], left = 20, size = 84 }) {
   const typers = people.filter((p) => p.typing).map((p) => p.name);
   if (!people.length) return null;
 
@@ -139,17 +144,21 @@ const css = `
 @keyframes cm-rise { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes cm-hands-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-.cm-up   { opacity: 0; transform: translateY(14px); }
+.cm-up   { opacity: 0; transform: translateY(16px); }
 .cm-down { opacity: 1; }
 .cm-up, .cm-down { transition: opacity .25s ease, transform .25s ease; }
 .is-typing .cm-up   { opacity: 1; transform: none; }
 .is-typing .cm-down { opacity: 0; transform: translateY(6px); }
 
+.cm-wave { transform-box: fill-box; transform-origin: 50% 100%; }
+.is-typing .cm-wave { animation: cm-wave 1s ease-in-out infinite; }
+@keyframes cm-wave { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
+
 .cm-eyes { transform-origin: 75px 62px; animation: cm-blink 4.5s infinite; }
 @keyframes cm-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
 
 .cm-bubble {
-  position: absolute; top: -26px; left: 62%;
+  position: absolute; top: -28px; left: 66%;
   display: flex; gap: 4px; align-items: center;
   padding: 7px 11px; border-radius: 14px;
   background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.3);
@@ -165,6 +174,6 @@ const css = `
 .cm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 @media (prefers-reduced-motion: reduce) {
-  .cm-eyes, .cm-bubble span, .cm-clip svg, .cm-hands { animation: none; }
+  .cm-eyes, .cm-bubble span, .cm-clip svg, .cm-hands, .cm-wave { animation: none !important; }
 }
 `;
