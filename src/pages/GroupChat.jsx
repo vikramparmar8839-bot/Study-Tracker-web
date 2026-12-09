@@ -42,6 +42,11 @@ const THEMES = [
   { id: 'doodle',   label: 'Notebook',       swatch: 'linear-gradient(135deg,#2c2f38,#22252d)' },
 ];
 const THEME_KEY = 'st-chat-theme';
+const CHARACTER_KEY = 'st-chat-character'; // set on the Settings page
+
+function savedCharacter() {
+  try { return localStorage.getItem(CHARACTER_KEY) || ''; } catch { return ''; }
+}
 
 const timeOf = (iso) =>
   new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -130,7 +135,7 @@ export default function GroupChat({ chat, presence, seen }) {
     'Someone';
 
   // everyone else who has the chat open right now (live, via Supabase presence)
-  const inChat = useChatPresence(user.id, myName);
+  const inChat = useChatPresence(user.id, myName, savedCharacter());
 
   // status ring for a member's avatar (undefined = no ring, when presence isn't passed in)
   function ringFor(uid) {

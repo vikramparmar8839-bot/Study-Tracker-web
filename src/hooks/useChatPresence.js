@@ -1,36 +1,47 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
 
-/* Who has the group chat open right now?
+/* Who has THIS group's chat open right now? Each group has its own channel.
    Uses a Supabase Realtime presence channel: while <GroupChat> is mounted (and the browser tab
    is visible) this person is "in the chat". Closing the chat, switching page, closing the tab or
    losing connection removes them automatically.
-   Returns [{ key: userId, name }] for the OTHER people who are in the chat. */
+   Returns [{ key: userId, name, character }] for the OTHER people who are in the chat. */
 const CHANNEL = 'st-group-chat-presence';
+const NOBODY = [];
 
-export default function useChatPresence(userId, name) {
-  const [people, setPeople] = useState([]);
+export default function useChatPresence(userId, name, character = '', groupId) {
+  // remember which group the list belongs to, so one group's people never show in another
+  const [room, setRoom] = useState({ groupId: null, people: NOBODY });
   const channelRef = useRef(null);
   const readyRef = useRef(false);
   const nameRef = useRef(name);
   nameRef.current = name;
+  const characterRef = useRef(character);
+  characterRef.current = character;
 
   useEffect(() => {
-    if (!userId) return undefined;
+    if (!userId || !groupId) return undefined;
 
-    const channel = supabase.channel(CHANNEL, { config: { presence: { key: userId } } });
+    const channel = supabase.channel(`${CHANNEL}:${groupId}`, { config: { presence: { key: userId } } });
     channelRef.current = channel;
 
-    const join = () => channel.track({ name: nameRef.current, at: Date.now() });
+    const join = () => channel.track({
+      name: nameRef.current, character: characterRef.current, at: Date.now(),
+    });
 
     channel
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
-        setPeople(
-          Object.entries(state)
+        setRoom({
+          groupId,
+          people: Object.entries(state)
             .filter(([key]) => key !== userId)
-            .map(([key, metas]) => ({ key, name: metas?.[0]?.name || 'Someone' })),
-        );
+            .map(([key, metas]) => ({
+              key,
+              name: metas?.[0]?.name || 'Someone',
+              character: metas?.[0]?.character || '',
+            })),
+        });
       })
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') {
@@ -53,14 +64,14 @@ export default function useChatPresence(userId, name) {
       channelRef.current = null;
       supabase.removeChannel(channel);
     };
-  }, [userId]);
+  }, [userId, groupId]);
 
-  // my display name can change after the first messages load: refresh what others see
+  // my display name (or chosen character) can change: refresh what others see
   useEffect(() => {
     if (readyRef.current && channelRef.current && !document.hidden) {
-      channelRef.current.track({ name, at: Date.now() });
+      channelRef.current.track({ name, character, at: Date.now() });
     }
-  }, [name]);
+  }, [name, character]);
 
-  return people;
+  return room.groupId === groupId ? room.people : NOBODY;
 }

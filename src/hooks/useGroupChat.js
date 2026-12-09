@@ -124,5 +124,5 @@ export function useGroupChat(groupId) {
     channelRef.current.send({ type: 'broadcast', event: 'typing', payload: { user_id: myId, name } });
   }, [myId]);
 
-  return { messages, send, loading, error, typingNames: Object.values(typing), notifyTyping };
+  return { groupId, messages, send, loading, error, typingNames: Object.values(typing), notifyTyping };
 }

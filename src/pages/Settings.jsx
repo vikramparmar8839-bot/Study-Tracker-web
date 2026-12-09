@@ -1,3 +1,4 @@
+import { useState } from "react";
 import PushToggle from "./PushToggle";
 import { ACCENT_OPTIONS } from "../constants";
 import { formatStudyTime } from "../utils";
@@ -13,6 +14,23 @@ export default function Settings({
 }) {
   const clamp = (value) => Math.min(100, Math.max(0, Number(value)));
   const goal = Math.max(1, Number(settings.dailyStudyGoal) || 180);
+
+  // chat character: saved on this device only (GroupChat.jsx reads the same key)
+  const [character, setCharacter] = useState(() => {
+    try {
+      return localStorage.getItem("st-chat-character") || "";
+    } catch {
+      return "";
+    }
+  });
+  const chooseCharacter = (value) => {
+    setCharacter(value);
+    try {
+      localStorage.setItem("st-chat-character", value);
+    } catch {
+      /* private mode: just not remembered */
+    }
+  };
 
   return (
     <>
@@ -206,6 +224,27 @@ export default function Settings({
             Theme, glass effect and accent color update immediately and are
             remembered on this device.
           </p>
+        </div>
+
+        <div className="panel">
+          <div className="panel-header">
+            <div>
+              <h2>🧑 Chat Character</h2>
+              <p>Who your group sees peeking over the message box.</p>
+            </div>
+          </div>
+
+          <label>
+            Character
+            <select
+              value={character}
+              onChange={(e) => chooseCharacter(e.target.value)}
+            >
+              <option value="">Automatic</option>
+              <option value="boy">Boy</option>
+              <option value="girl">Girl</option>
+            </select>
+          </label>
         </div>
 
          <PushToggle />
