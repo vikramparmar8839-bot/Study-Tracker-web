@@ -85,7 +85,7 @@ const PALETTE = 'M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.2-1.6-.4-1 .2-2.1 1.4-2.1H1
 /* presence + seen are optional: pass them to show the live status ring on avatars.
    chat.editMessage(id, body) and chat.deleteMessage(id) are optional too: without them
    this component edits/deletes straight in Supabase. */
-export default function GroupChat({ chat, presence, seen }) {
+export default function GroupChat({ groupId, chat, presence, seen }) {
   const { user } = useAuth();
   const {
     messages, send, loading, error, typingNames = [], notifyTyping, editMessage, deleteMessage,
@@ -135,7 +135,7 @@ export default function GroupChat({ chat, presence, seen }) {
     'Someone';
 
   // everyone else who has the chat open right now (live, via Supabase presence)
-  const inChat = useChatPresence(user.id, myName, savedCharacter());
+  const inChat = useChatPresence(user.id, myName, savedCharacter(), groupId);
 
   // status ring for a member's avatar (undefined = no ring, when presence isn't passed in)
   function ringFor(uid) {
@@ -544,7 +544,7 @@ export default function GroupChat({ chat, presence, seen }) {
       <div className="gc-form-wrap">
       {/* zero-height anchor: the mascots sit on the top edge of the message box */}
       <div style={{ position: 'relative', height: 0 }}>
-        <ChatMascot people={peekPeople} />
+        <ChatMascot key={groupId} people={peekPeople} />
       </div>
       <form className="st-chat-form" onSubmit={submit}>
         <div className="st-emoji-wrap" ref={pickerRef}>

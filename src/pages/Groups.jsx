@@ -280,7 +280,7 @@ function GroupRoom({ group, onLeave, notify, pomodoro }) {
         {notify.soundOn ? '🔔' : '🔕'}
       </button>
       </div>
-      {chatOpen && <GroupChat chat={chat} presence={presence} seen={seen} />}
+      {chatOpen && <GroupChat groupId={group.id} chat={chat} presence={presence} seen={seen} />}
     </div>
   );
 }
