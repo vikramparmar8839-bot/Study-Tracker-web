@@ -3254,3 +3254,115 @@ select option:checked {
 .pomo .focus-subject.focus-preset { flex: 0 0 auto; }
 .pomo .focus-subject.focus-preset select { width: auto; min-width: 140px; }
 .pomo .pomo-selects select::picker-icon { display: none; }
+/* =========================================================
+   LIGHT THEME — "WARM PAPER" (comfortable study mode) + liquid glass
+   Replaces the previous light-glass-fix block at the end of index.css.
+   Cream paper instead of pure white, warm ink instead of blue-black.
+   Tune the whole look from the 3 variables marked TUNE below.
+   ========================================================= */
+
+:root[data-studytrack-theme="light"] {
+  /* TUNE: page colour, card colour, and the "white" used for pills and inputs */
+  --paper: #f0ebdf;
+  --card: rgba(250, 246, 236, 0.84);
+  --card-solid: #fbf7ed;
+
+  --text: #2b2620 !important;
+  --muted: #5e554a !important;
+  --faint: #766c5f !important;
+
+  --surface: #faf6ec !important;
+  --surface-2: #f4efe3 !important;
+  --surface-3: #ebe4d4 !important;
+  --input-bg: #fdfaf3 !important;
+
+  --border: rgba(43, 38, 32, 0.12) !important;
+  --border-strong: rgba(43, 38, 32, 0.20) !important;
+  --hover-bg: #e8e0cd !important;
+  --border-hover: rgba(43, 38, 32, 0.32) !important;
+  --hover-overlay: rgba(43, 38, 32, 0.05) !important;
+
+  --green: #2b7a55 !important;
+  --amber: #9a5b00 !important;
+  --red: #b0402f !important;
+  --green-soft: rgba(43, 122, 85, 0.12) !important;
+  --amber-soft: rgba(154, 91, 0, 0.12) !important;
+  --red-soft: rgba(176, 64, 47, 0.10) !important;
+}
+
+/* ---------- Background: warm paper with a faint lamp-light and sage tint ---------- */
+:root[data-studytrack-theme="light"],
+:root[data-studytrack-theme="light"] body {
+  background-color: var(--paper) !important;
+  background-image:
+    radial-gradient(60rem 38rem at 8% -8%, rgba(var(--accent-rgb), 0.07), transparent 62%),
+    radial-gradient(52rem 36rem at 100% 0%, rgba(214, 170, 110, 0.16), transparent 62%),
+    radial-gradient(52rem 36rem at 92% 100%, rgba(130, 170, 140, 0.13), transparent 62%) !important;
+  background-attachment: fixed !important;
+}
+
+/* ---------- Frosted cards: cream, not white ---------- */
+:root[data-studytrack-theme="light"] :is(
+  .panel, .stat-card, .focus-card, .attendance-card, .add-form,
+  .syllabus-upload, .syllabus-progress-card, .syllabus-overall-card,
+  .syllabus-subject-card, .unit-card, .productivity-mini-card,
+  .dashboard-welcome, .streak-card, .cal-metric, .cal-panel, .cal-detail,
+  [class$="-card"], [class*="-card "], [class$="-panel"], [class*="-panel "]
+) {
+  background: var(--card) !important;
+  border: 1px solid rgba(43, 38, 32, 0.08) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(120%) !important;
+  backdrop-filter: blur(16px) saturate(120%) !important;
+  box-shadow:
+    0 1px 2px rgba(60, 45, 25, 0.05),
+    0 10px 28px rgba(60, 45, 25, 0.07) !important;
+}
+
+:root[data-studytrack-theme="light"] :is(.stat-card, .panel, .attendance-card)::before,
+:root[data-studytrack-theme="light"] .attendance-card::after {
+  display: none !important;
+}
+
+/* ---------- Sidebar ---------- */
+:root[data-studytrack-theme="light"] .sidebar {
+  background: rgba(246, 241, 229, 0.92) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(120%) !important;
+  backdrop-filter: blur(18px) saturate(120%) !important;
+  border-right: 1px solid var(--border) !important;
+  box-shadow: 6px 0 24px rgba(60, 45, 25, 0.05) !important;
+}
+
+/* ---------- Pills, tabs and small controls ---------- */
+:root[data-studytrack-theme="light"] :is(.pomo-tabs, .pomo-chip, .cal-chip, .accent-swatch) {
+  background: var(--card) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--muted) !important;
+}
+:root[data-studytrack-theme="light"] .pomo-tab.active,
+:root[data-studytrack-theme="light"] .pomo-chip.active {
+  background: var(--card-solid) !important;
+  color: var(--text) !important;
+  box-shadow: 0 1px 3px rgba(60, 45, 25, 0.14) !important;
+}
+
+/* Inputs and dropdowns */
+:root[data-studytrack-theme="light"] :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+  background: var(--input-bg) !important;
+  color: var(--text) !important;
+  border-color: var(--border-strong) !important;
+}
+:root[data-studytrack-theme="light"] ::placeholder {
+  color: var(--faint) !important;
+  opacity: 1 !important;
+}
+
+/* ---------- Text ---------- */
+:root[data-studytrack-theme="light"] :is(h1, h2, h3, h4) {
+  color: var(--text);
+}
+:root[data-studytrack-theme="light"] :is(.panel-header p, .subtitle, .page-header p) {
+  color: var(--muted) !important;
+}
+
+/* Dropdown lists */
+:root[data-studytrack-theme="light"] select option { background: var(--card-solid); color: var(--text); }
