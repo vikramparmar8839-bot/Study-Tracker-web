@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabaseClient';
 import { lastSeenInfo } from '../hooks/useLastSeen';
 import useChatPresence from '../hooks/useChatPresence';
 import { Avatar } from './Avatar';
-import TypingPeek from './TypingPeek';
+import ChatMascot from './ChatMascot';
 import './group-chat.css';
 
 const MAX_LEN = 500;
@@ -537,7 +537,10 @@ export default function GroupChat({ chat, presence, seen }) {
       {(error || actionError) && <p className="st-error">{error || actionError}</p>}
 
       <div className="gc-form-wrap">
-      <TypingPeek people={peekPeople} />
+      {/* zero-height anchor: the mascots sit on the top edge of the message box */}
+      <div style={{ position: 'relative', height: 0 }}>
+        <ChatMascot people={peekPeople} />
+      </div>
       <form className="st-chat-form" onSubmit={submit}>
         <div className="st-emoji-wrap" ref={pickerRef}>
           <button
