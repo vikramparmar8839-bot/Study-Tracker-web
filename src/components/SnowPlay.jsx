@@ -174,6 +174,13 @@ export default function SnowPlay({ children }) {
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", up);
 
+    // Touch screens: a finger on the snow must drag it, not scroll the page.
+    // passive: false is required, or preventDefault is ignored.
+    const svg = svgRef.current;
+    const noScroll = (e) => e.preventDefault();
+    svg.addEventListener("touchstart", noScroll, { passive: false });
+    svg.addEventListener("touchmove", noScroll, { passive: false });
+
     // Animation loop, about 60 times a second
     let frame;
     let last = performance.now();
@@ -200,6 +207,8 @@ export default function SnowPlay({ children }) {
       window.removeEventListener("pointercancel", up);
       clearInterval(timer);
       cancelAnimationFrame(frame);
+      svg.removeEventListener("touchstart", noScroll);
+      svg.removeEventListener("touchmove", noScroll);
     };
   }, []);
 
@@ -284,6 +293,8 @@ export default function SnowPlay({ children }) {
         <path
           d={pile}
           fill="#eef6ff"
+          stroke="transparent" // invisible border: easier to touch
+          strokeWidth="20"
           onPointerDown={startFromPile}
           style={{ pointerEvents: "auto", touchAction: "none", cursor: "grab" }}
         />
