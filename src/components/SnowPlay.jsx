@@ -188,8 +188,8 @@ export default function SnowPlay({ children }) {
         ball.angle += dx / ball.r; // turns as it rolls
         collect(ball, Math.abs(dx));
         if (dx !== 0) push(ball, Math.sign(dx));
-      } else {
-        roll(e);
+      } else if (e.pointerType !== "touch") {
+        roll(e); // mouse and pen; fingers are handled by fingerSlide
       }
       redraw();
     };
@@ -214,6 +214,15 @@ export default function SnowPlay({ children }) {
     const noScroll = (e) => e.preventDefault();
     svg.addEventListener("touchstart", noScroll, { passive: false });
     svg.addEventListener("touchmove", noScroll, { passive: false });
+
+    // Fingers: touch events keep coming even if pointer events are cancelled
+    const fingerSlide = (e) => {
+      if (drag.current !== null) return; // already carrying a ball
+      roll(e.touches[0]);
+      redraw();
+    };
+    window.addEventListener("touchmove", fingerSlide, { passive: true });
+    window.addEventListener("touchend", endSlide);
 
     // Animation loop, about 60 times a second
     let frame;
@@ -242,6 +251,8 @@ export default function SnowPlay({ children }) {
       window.removeEventListener("pointercancel", up);
       clearInterval(timer);
       cancelAnimationFrame(frame);
+      window.removeEventListener("touchmove", fingerSlide);
+      window.removeEventListener("touchend", endSlide);
       svg.removeEventListener("touchstart", noScroll);
       svg.removeEventListener("touchmove", noScroll);
     };
