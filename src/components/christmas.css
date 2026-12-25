@@ -77,3 +77,11 @@ body.christmas::after {
   .snow { display: none; }
   body.christmas::after { animation: none; }
 }
+@media (max-width: 768px) {
+  .xmas-toggle {
+    bottom: 100px;
+    right: 12px;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+}

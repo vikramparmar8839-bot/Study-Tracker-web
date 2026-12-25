@@ -22,6 +22,7 @@ const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
 export default function SnowPlay({ children }) {
   const svgRef = useRef(null);
+  const wrapRef = useRef(null);
   const snow = useRef(Array(COLS).fill(6)); // height of each column
   const balls = useRef([]);                 // {id, x, y, r}; y = height above box
   const drag = useRef(null);                // id of the ball being held
@@ -202,6 +203,9 @@ export default function SnowPlay({ children }) {
     };
   }, []);
 
+  // Where is the timer card really? (margins can push it down on mobile)
+  const card = wrapRef.current?.firstElementChild;
+
   const colW = width() / COLS;
   // Average with neighbours so the pile looks smooth
   const points = snow.current.map((h, i, a) => {
@@ -255,16 +259,16 @@ export default function SnowPlay({ children }) {
   };
 
   return (
-    <div style={{ position: "relative" }}>
+    <div ref={wrapRef} style={{ position: "relative" }}>
       {children}
       <svg
         ref={svgRef}
-        width="100%"
+        width={card?.offsetWidth ?? "100%"}
         height={H}
         style={{
           position: "absolute",
-          left: 0,
-          top: -H + 4,
+          left: card?.offsetLeft ?? 0,
+          top: (card?.offsetTop ?? 0) - H + 4,
           overflow: "visible",
           pointerEvents: "none", // only the snow itself catches the mouse
           zIndex: 20,
