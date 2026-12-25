@@ -1,7 +1,7 @@
  import { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
 import { saveFocusSession, saveSession, memberStatusSet, listMyGroups, SESSION_SAVED_EVENT } from "./lib/api"; // adjust the path if this file lives elsewhere
 import { playAlarm, unlockAlarm } from "./lib/alarm"; // adjust the path if this file lives elsewhere
-
+import SnowPlay from "./components/SnowPlay";
 /* ------------------------------------------------------------------
    Pomodoro timer for StudyTrack
 
@@ -1436,6 +1436,7 @@ export default function PomodoroTimer({ pomodoro: p, subjects = [], sessionsToda
   const catMood = sessionsToday >= 3 ? "happy" : sessionsToday >= 1 ? "ok" : "low";
 
   return (
+  <SnowPlay>
     <section className="focus-card pomo" data-phase={phase}>
       {pet.show && (
         <PetCat
@@ -1694,5 +1695,6 @@ export default function PomodoroTimer({ pomodoro: p, subjects = [], sessionsToda
         </div>
       </details>
     </section>
+    </SnowPlay>
   );
 }

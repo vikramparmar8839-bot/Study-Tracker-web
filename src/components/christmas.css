@@ -1,0 +1,79 @@
+/* ---------- Snow ---------- */
+.snow {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none; /* clicks pass through to your buttons */
+  z-index: 9999;
+}
+
+.snow span {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: #fff;
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  to {
+    transform: translate(var(--drift), calc(100vh + 20px));
+  }
+}
+
+/* ---------- Christmas colours ---------- */
+body.christmas::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(22, 130, 80, 0.22), transparent 40%),
+    radial-gradient(circle at 90% 10%, rgba(200, 40, 55, 0.2), transparent 40%);
+  z-index: 9998;
+}
+
+/* String of lights along the top */
+body.christmas::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, #ff4d5a 4px, transparent 5px),
+    radial-gradient(circle, #ffd166 4px, transparent 5px),
+    radial-gradient(circle, #3ddc84 4px, transparent 5px);
+  background-size: 90px 12px;
+  background-position: 0 0, 30px 0, 60px 0;
+  background-repeat: repeat-x;
+  animation: twinkle 1.6s ease-in-out infinite alternate;
+  z-index: 10000;
+}
+
+@keyframes twinkle {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+
+/* ---------- Toggle button ---------- */
+.xmas-toggle {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 10001;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: #9f1d2f;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow { display: none; }
+  body.christmas::after { animation: none; }
+}

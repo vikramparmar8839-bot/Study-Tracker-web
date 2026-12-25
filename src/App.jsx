@@ -22,6 +22,7 @@ import useTodos, { TODOS_STORAGE_KEY } from "./hooks/useTodos";
 import useServerStats from "./hooks/useServerStats";
 import { DEFAULT_SUBJECTS, DEFAULT_SETTINGS, ACCENT_OPTIONS } from "./constants";
 import { applyLiquidGlass, getLocalDateKey } from "./utils";
+import ChristmasTheme from "./components/ChristmasTheme";
 import {
   LayoutDashboard,
   BarChart3,
@@ -937,7 +938,7 @@ function App() {
 
   return (
     <div className="app-shell">
-
+    <ChristmasTheme />
       <aside className="sidebar">
         <div className="logo">
           <div className="logo-icon">S</div>
