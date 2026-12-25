@@ -27,6 +27,7 @@ export default function SnowPlay({ children }) {
   const balls = useRef([]);                 // {id, x, y, r}; y = height above box
   const drag = useRef(null);                // id of the ball being held
   const mouse = useRef({ x: 0, y: 0 });
+  const slide = useRef({ x: null, dist: 0, id: null }); // finger sliding on snow
   const bits = useRef([]);                  // loose crumbs of falling snow
   const [, setTick] = useState(0);
   const redraw = () => setTick((t) => t + 1);
@@ -126,14 +127,44 @@ export default function SnowPlay({ children }) {
     return moving;
   };
 
-  // Press on the pile: create a new snowball
-  const startFromPile = (e) => {
-    e.preventDefault();
-    const { x } = toLocal(e);
-    const ball = { id: Date.now(), x, y: START_R, r: START_R, vx: 0, vy: 0, angle: 0 };
-    balls.current = [...balls.current.slice(-5), ball]; // keep at most 6
-    drag.current = ball.id;
-    redraw();
+  const endSlide = () => (slide.current = { x: null, dist: 0, id: null });
+
+  // Sliding over the pile (no tap needed) makes a ball and rolls it
+  const roll = (e) => {
+    if (!document.body.classList.contains("christmas")) return endSlide();
+    const p = toLocal(e);
+    const onSnow =
+      p.x > -30 && p.x < width() + 30 && p.y > -10 && p.y < MAX_SNOW + 15;
+    if (!onSnow) return endSlide();
+
+    const s = slide.current;
+    const dx = s.x === null ? 0 : p.x - s.x;
+    s.x = p.x;
+    s.dist += Math.abs(dx);
+
+    // keep rolling the same ball, or pick up one that is right here
+    let ball = balls.current.find((b) =>
+      s.id === null
+        ? !b.falling && b.y < b.r + MAX_SNOW && Math.abs(b.x - p.x) < b.r + 10
+        : b.id === s.id
+    );
+    if (!ball) {
+      if (s.dist < 25) return; // slide a little before a ball forms
+      ball = { id: Date.now(), x: p.x, y: START_R, r: START_R, vx: 0, vy: 0, angle: 0 };
+      balls.current = [...balls.current.slice(-5), ball]; // keep at most 6
+    }
+    if (ball.falling) return;
+    s.id = ball.id;
+    ball.x = p.x;
+    ball.angle += dx / ball.r;
+    collect(ball, Math.abs(dx));
+    if (dx !== 0) push(ball, Math.sign(dx));
+    if (offEdge(ball)) {
+      ball.falling = true;
+      ball.vx = clamp(dx * 20, -200, 200);
+      spill(ball.x < 0 ? -1 : 1, ball.r / 2);
+      endSlide();
+    }
   };
 
   const startDrag = (e, id) => {
@@ -157,10 +188,13 @@ export default function SnowPlay({ children }) {
         ball.angle += dx / ball.r; // turns as it rolls
         collect(ball, Math.abs(dx));
         if (dx !== 0) push(ball, Math.sign(dx));
+      } else {
+        roll(e);
       }
       redraw();
     };
     const up = () => {
+      endSlide();
       if (drag.current === null) return;
       const held = balls.current.find((b) => b.id === drag.current);
       drag.current = null;
@@ -194,6 +228,7 @@ export default function SnowPlay({ children }) {
 
     // Fresh snow keeps piling up
     const timer = setInterval(() => {
+      if (!document.body.classList.contains("christmas")) return;
       for (let n = 0; n < 4; n++) {
         const i = Math.floor(Math.random() * COLS);
         snow.current[i] = Math.min(MAX_SNOW, snow.current[i] + 1.5);
@@ -271,6 +306,7 @@ export default function SnowPlay({ children }) {
     <div ref={wrapRef} style={{ position: "relative" }}>
       {children}
       <svg
+        className="snow-play"
         ref={svgRef}
         width={card?.offsetWidth ?? "100%"}
         height={H}
@@ -295,8 +331,18 @@ export default function SnowPlay({ children }) {
           fill="#eef6ff"
           stroke="transparent" // invisible border: easier to touch
           strokeWidth="20"
-          onPointerDown={startFromPile}
+          onPointerDown={(e) => e.preventDefault()} // no text selecting
           style={{ pointerEvents: "auto", touchAction: "none", cursor: "grab" }}
+        />
+        {/* invisible strip: a bigger target for fingers */}
+        <rect
+          x="0"
+          y={H - 32}
+          width="100%"
+          height="40"
+          fill="transparent"
+          style={{ pointerEvents: "auto", touchAction: "none" }}
+          onPointerDown={(e) => e.preventDefault()}
         />
         {balls.current.map((ball) => {
           const cy = H - ball.y;

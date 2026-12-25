@@ -85,3 +85,9 @@ body.christmas::after {
     font-size: 13px;
   }
 }
+
+/* Snow off: hide the pile on the timer too */
+body:not(.christmas) .snow-play,
+body:not(.christmas) .santa-fly {
+  display: none;
+}
