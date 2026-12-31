@@ -24,17 +24,22 @@
 .st-page.chatting > .page-header,
 .st-page.chatting > .fr-main { display: none; }
 
+/* wrapper only keeps the .st-page button and input styles; it draws no box */
+.st-page.chat-portal { display: contents; }
+
 .st-page .dm {
+  position: fixed; /* covers the whole screen: page, snow button and bottom menu */
+  inset: 0;
+  z-index: 2147483000; /* above the snow button */
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: max(360px, calc(100dvh - 140px)); /* leaves room for the snow button */
+  height: 100dvh;
   margin: 0;
-  padding: 16px;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
+  background: var(--bg, var(--surface));
   animation: dm-in 0.2s ease-out;
 }
 @keyframes dm-in { from { opacity: 0; transform: translateX(16px); } }
@@ -65,8 +70,3 @@
 .dm form { display: flex; gap: 8px; margin: 0; }
 .dm-peek-spacer { flex: none; height: 80px; } /* room for the mascot */
 .dm form input { flex: 1; min-width: 0; }
-
-/* phones: also leave room for the bottom menu */
-@media (max-width: 700px) {
-  .st-page .dm { height: max(360px, calc(100dvh - 200px)); }
-}

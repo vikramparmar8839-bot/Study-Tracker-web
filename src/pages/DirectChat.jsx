@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { listDirectMessages, sendDirectMessage } from '../lib/api';
 import { supabase } from '../lib/supabaseClient';
 import useChatPresence from '../hooks/useChatPresence';
@@ -130,44 +131,48 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
     setBusy(false);
   }
 
-  return (
-    <aside className="dm" aria-label={`Chat with ${friend.display_name}`}
-      onKeyDown={(e) => e.key === 'Escape' && onClose()}>
-      <header>
-        <button type="button" className="ghost dm-back" onClick={onClose} aria-label="Back to friends">←</button>
-        <span className="dm-avatar" aria-hidden="true">
-          {friend.avatar_url ? <img src={friend.avatar_url} alt="" /> : (friend.display_name || friend.username || '?').charAt(0).toUpperCase()}
-        </span>
-        <span className="dm-who">
-          <strong>{friend.display_name}</strong>
-          <small>Messages disappear after 24 hours</small>
-        </span>
-        <button type="button" className="ghost dm-close" onClick={onClose} aria-label="Close chat">✕</button>
-      </header>
+  // drawn on <body>, so no page layout can trap or clip the full-screen chat
+  return createPortal(
+    <div className="st-page chat-portal">
+      <aside className="dm" aria-label={`Chat with ${friend.display_name}`}
+        onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+        <header>
+          <button type="button" className="ghost dm-back" onClick={onClose} aria-label="Back to friends">←</button>
+          <span className="dm-avatar" aria-hidden="true">
+            {friend.avatar_url ? <img src={friend.avatar_url} alt="" /> : (friend.display_name || friend.username || '?').charAt(0).toUpperCase()}
+          </span>
+          <span className="dm-who">
+            <strong>{friend.display_name}</strong>
+            <small>Messages disappear after 24 hours</small>
+          </span>
+          <button type="button" className="ghost dm-close" onClick={onClose} aria-label="Close chat">✕</button>
+        </header>
 
-      <div className="dm-list" ref={list} aria-live="polite">
-        {chat.length === 0 && <p className="dm-empty">No messages yet. Say hello 👋</p>}
-        {chat.map((m) => (
-          <div key={m.id} className={`dm-msg ${m.sender_id === me ? 'mine' : ''}`}>
-            {m.body}
-            <small>{new Date(m.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</small>
-          </div>
-        ))}
-        {friendHere && <div className="dm-peek-spacer" aria-hidden="true" />}
-      </div>
-
-      {error && <p role="alert" className="st-error">{error}</p>}
-      <div className="dm-compose">
-        {/* zero-height anchor: the mascot sits on the top edge of the message box */}
-        <div style={{ position: 'relative', height: 0 }}>
-          <ChatMascot people={peek} left={16} />
+        <div className="dm-list" ref={list} aria-live="polite">
+          {chat.length === 0 && <p className="dm-empty">No messages yet. Say hello 👋</p>}
+          {chat.map((m) => (
+            <div key={m.id} className={`dm-msg ${m.sender_id === me ? 'mine' : ''}`}>
+              {m.body}
+              <small>{new Date(m.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</small>
+            </div>
+          ))}
+          {friendHere && <div className="dm-peek-spacer" aria-hidden="true" />}
         </div>
-        <form onSubmit={submit}>
-          <input ref={input} value={text} maxLength={500} placeholder="Write a message…" aria-label="Message"
-            onChange={(e) => handleChange(e.target.value)} />
-          <button type="submit" disabled={busy}>Send</button>
-        </form>
-      </div>
-    </aside>
+
+        {error && <p role="alert" className="st-error">{error}</p>}
+        <div className="dm-compose">
+          {/* zero-height anchor: the mascot sits on the top edge of the message box */}
+          <div style={{ position: 'relative', height: 0 }}>
+            <ChatMascot people={peek} left={16} />
+          </div>
+          <form onSubmit={submit}>
+            <input ref={input} value={text} maxLength={500} placeholder="Write a message…" aria-label="Message"
+              onChange={(e) => handleChange(e.target.value)} />
+            <button type="submit" disabled={busy}>Send</button>
+          </form>
+        </div>
+      </aside>
+    </div>,
+    document.body
   );
 }
