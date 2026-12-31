@@ -47,8 +47,8 @@ function LineChart({ last, now, today, fmt }) {
         <svg viewBox="0 0 700 100" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="wg-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#7c9fd9" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#7c9fd9" stopOpacity="0" />
+              <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
             </linearGradient>
           </defs>
           {[0, 50, 100].map((g) => <line key={g} className="wg-grid" x1="0" x2="700" y1={g} y2={g} />)}
@@ -208,8 +208,8 @@ function Heatmap({ rows, daily, today, fmt }) {
                     key={day}
                     className={`wg-cell ${future ? 'future' : ''}`}
                     style={v > 0 ? {
-                      background: `rgba(124,159,217,${0.12 + 0.5 * strength})`,
-                      borderColor: `rgba(124,159,217,${0.3 + 0.6 * strength})`,
+                      background: `rgba(var(--accent-rgb), ${strength})`,
+                      borderColor: `rgba(var(--accent-rgb), ${0.3 + 0.6 * strength})`,
                     } : undefined}
                     title={`${name}, ${day}: ${future ? 'not yet' : fmt(v)} (last week ${fmt(p.values[i])})`}
                   >

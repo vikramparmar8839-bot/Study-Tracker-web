@@ -1,6 +1,6 @@
 /* Styles for Leaderboard / Friends / Groups. Uses your existing dark glass look;
    tweak the variables below to match your index.css. */
-.st-page { --st-accent: #7c83ff; --st-border: rgba(128,128,128,.28);
+.st-page { --st-accent: var(--accent); --st-border: rgba(128,128,128,.28);
   color: inherit; display: flex; flex-direction: column; gap: 16px; }
 .st-page h2 { margin: 12px 0 0; font-size: 18px; }
 .st-muted { opacity: .7; margin: 4px 0 0; }
@@ -30,7 +30,7 @@
 .st-who { display: flex; flex-direction: column; min-width: 0; }
 .st-who small, .st-list small { opacity: .65; }
 .st-bar { height: 8px; border-radius: 6px; background: rgba(128,128,128,.2); overflow: hidden; }
-.st-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--st-accent), #4fd1c5); border-radius: 6px; transition: width .4s; }
+.st-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--st-accent), var(--accent-light)); border-radius: 6px; transition: width .4s; }
 .st-time { text-align: right; font-weight: 600; }
 
 .st-inline { display: flex; gap: 10px; padding: 12px; }

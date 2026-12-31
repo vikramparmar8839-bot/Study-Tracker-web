@@ -35,13 +35,13 @@
 
 /* studying right now: pulsing indigo dot */
 .st-status.focus {
-  background: rgba(124, 124, 255, 0.18);
-  border-color: rgba(124, 124, 255, 0.35);
-  color: #c4c6ff;
+  background: rgba(var(--accent-rgb), 0.18);
+  border-color: rgba(var(--accent-rgb), 0.35);
+  color: var(--accent-text);
 }
 .st-status.focus::before {
-  background: #8f93ff;
-  box-shadow: 0 0 0 0 rgba(143, 147, 255, 0.65);
+  background: var(--accent);
+  box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.65);
   animation: st-pulse-focus 1.8s ease-out infinite;
 }
 
@@ -58,9 +58,9 @@
 }
 
 @keyframes st-pulse-focus {
-  0%   { box-shadow: 0 0 0 0 rgba(143, 147, 255, 0.65); }
-  70%  { box-shadow: 0 0 0 7px rgba(143, 147, 255, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(143, 147, 255, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.65); }
+  70%  { box-shadow: 0 0 0 7px rgba(var(--accent-rgb), 0); }
+  100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0); }
 }
 @keyframes st-pulse-break {
   0%   { box-shadow: 0 0 0 0 rgba(95, 211, 154, 0.6); }
@@ -111,10 +111,10 @@
 
 /* your own row stands out */
 .st-board.compact li.me {
-  background: rgba(124, 124, 255, 0.12);
-  border-color: rgba(124, 124, 255, 0.35);
+  background: rgba(var(--accent-rgb), 0.12);
+  border-color: rgba(var(--accent-rgb), 0.35);
 }
-.st-board.compact li.me strong { color: #b4b7ff; }
+.st-board.compact li.me strong { color: var(--accent-text); }
 
 .st-board.compact .st-rank { flex: none; }
 .st-board.compact .st-who {
@@ -171,7 +171,7 @@
   margin: 18px 0 8px;
   padding: 22px 16px 20px;
   border-radius: 18px;
-  background: linear-gradient(180deg, rgba(124, 124, 255, 0.09), rgba(255, 255, 255, 0.02));
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.09), rgba(255, 255, 255, 0.02));
   border: 1px solid rgba(255, 255, 255, 0.07);
 }
 .st-group .st-clock {
@@ -179,7 +179,7 @@
   font-weight: 800;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, #ffffff, #b9bcff);
+  background: linear-gradient(180deg, #ffffff, var(--accent-text));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -200,8 +200,8 @@
   border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 600;
-  color: #c4c6ff;
-  background: rgba(124, 124, 255, 0.14);
+  color: var(--accent-text);
+  background: rgba(var(--accent-rgb), 0.14);
   font-variant-numeric: tabular-nums;
 }
 
@@ -240,7 +240,7 @@
 }
 .st-avatar.ring-online { --ring: #5fd39a; }
 .st-avatar.ring-break  { --ring: #5fd39a; }
-.st-avatar.ring-focus  { --ring: #8f93ff; }
+.st-avatar.ring-focus  { --ring: var(--accent); }
 
 /* studying / on break: a ring that keeps pulsing outwards */
 .st-avatar.ring-focus::after,
