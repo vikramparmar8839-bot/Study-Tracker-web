@@ -932,9 +932,9 @@ function App() {
     ["dashboard", LayoutDashboard, "Home"],
     ["groups", Handshake, "Groups"],
     ["syllabus", BookOpen, "Syllabus"],
-    ["timetable", CalendarDays, "Timetable"],
+    ["friends", Users, "Friends"],
   ];
-  const MORE_KEYS = ["statistics", "calendar", "leaderboard", "friends", "attendance", "settings"];
+  const MORE_KEYS = ["statistics", "calendar", "leaderboard", "timetable", "attendance", "settings"];
   // keeps the "More" menu in the same order as MORE_KEYS
   const moreItems = MORE_KEYS.map((key) => NAV.find(([navKey]) => navKey === key));
   const moreActive = MORE_KEYS.includes(page);
