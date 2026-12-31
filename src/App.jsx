@@ -916,14 +916,14 @@ function App() {
 
   const NAV = [
     ["dashboard", "Dashboard", LayoutDashboard],
-    ["attendance", "Attendance", BarChart3],
-    ["syllabus", "Syllabus", BookOpen],
+    ["groups", "Study Groups", Handshake],
+    ["friends", "Friends", Users],
     ["timetable", "Timetable", CalendarDays],
     ["statistics", "Statistics", TrendingUp],
     ["calendar", "Calendar", CalendarRange],
     ["leaderboard", "Leaderboard", Trophy],
-    ["friends", "Friends", Users],
-    ["groups", "Study Groups", Handshake],
+    ["syllabus", "Syllabus", BookOpen],
+    ["attendance", "Attendance", BarChart3],
     ["settings", "Settings", SettingsIcon],
   ];
 
