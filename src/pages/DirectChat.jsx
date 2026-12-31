@@ -70,6 +70,7 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
   const [now, setNow] = useState(Date.now());
   const list = useRef(null);
   const input = useRef(null);
+  const panel = useRef(null);
 
   // mascot: one private room per pair of friends (both sides build the same id)
   const [typing, setTyping] = useState(false);
@@ -115,6 +116,24 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
     list.current.scrollTop = list.current.scrollHeight;
   }, [friendHere]);
 
+  // the phone keyboard covers the page, so fit the chat into the part still visible
+  useEffect(() => {
+    const view = window.visualViewport;
+    if (!view) return undefined;
+    const fit = () => {
+      panel.current.style.height = `${view.height}px`;
+      panel.current.style.top = `${view.offsetTop}px`;
+      list.current.scrollTop = list.current.scrollHeight;
+    };
+    fit();
+    view.addEventListener('resize', fit);
+    view.addEventListener('scroll', fit);
+    return () => {
+      view.removeEventListener('resize', fit);
+      view.removeEventListener('scroll', fit);
+    };
+  }, []);
+
   async function submit(e) {
     e.preventDefault();
     const body = text.trim();
@@ -129,12 +148,13 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
       setError('Message not sent. Please try again.');
     }
     setBusy(false);
+    input.current?.focus({ preventScroll: true }); // keep typing after Send
   }
 
   // drawn on <body>, so no page layout can trap or clip the full-screen chat
   return createPortal(
     <div className="st-page chat-portal">
-      <aside className="dm" aria-label={`Chat with ${friend.display_name}`}
+      <aside ref={panel} className="dm" aria-label={`Chat with ${friend.display_name}`}
         onKeyDown={(e) => e.key === 'Escape' && onClose()}>
         <header>
           <button type="button" className="ghost dm-back" onClick={onClose} aria-label="Back to friends">←</button>
