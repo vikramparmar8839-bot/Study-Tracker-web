@@ -96,3 +96,5 @@
 .dm-confirm > span { flex: 1; min-width: 180px; font-size: 13px; }
 .st-page .dm .dm-confirm button { margin: 0; padding-block: 6px; }
 .st-page .dm .dm-confirm .dm-danger { color: #fff; background: #b3243a; border-color: #b3243a; }
+
+.st-page .dm .st-error { padding-left: 100px; } /* keep the text clear of the mascot */

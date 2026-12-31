@@ -137,7 +137,7 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
       .or(`and(sender_id.eq.${me},receiver_id.eq.${friend.id}),and(sender_id.eq.${friend.id},receiver_id.eq.${me})`)
       .select('id');
     // no rows deleted usually means the database has no delete policy
-    if (failed || !data.length) setError('Chat not cleared. Please try again.');
+    if (failed || !data.length) setError(`Chat not cleared: ${failed ? failed.message : 'the database deleted 0 messages'}`);
     else {
       window.dispatchEvent(new CustomEvent('dm-cleared', { detail: data.map((m) => m.id) }));
       setReplyTo(null);
