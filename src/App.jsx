@@ -24,6 +24,7 @@ import useServerStats from "./hooks/useServerStats";
 import { DEFAULT_SUBJECTS, DEFAULT_SETTINGS, ACCENT_OPTIONS } from "./constants";
 import { applyLiquidGlass, getLocalDateKey } from "./utils";
 import ChristmasTheme from "./components/ChristmasTheme";
+import { useDirectMessages } from "./pages/DirectChat";
 import {
   LayoutDashboard,
   BarChart3,
@@ -63,6 +64,7 @@ try {
 
 function App() {
   const { user, profile, signOut, updateProfile } = useAuth();
+  const dm = useDirectMessages(user?.id);
   const chatNotify = useChatNotifications();
   useLastSeenHeartbeat(); // keeps "online" status fresh on every page, not just Groups
 
@@ -965,6 +967,7 @@ function App() {
               {key === "groups" && chatNotify.total > 0 && (
                 <span className="nav-badge">{chatNotify.total > 9 ? "9+" : chatNotify.total}</span>
               )}
+              {key === "friends" && dm.unread && <i className="dm-nav-dot" />}
             </button>
           ))}
         </nav>
@@ -1097,7 +1100,7 @@ function App() {
           )}
           {page === "calendar" && <StudyCalendar settings={settings} />}
           {page === "leaderboard" && <Leaderboard />}
-          {page === "friends" && <Friends />}
+          {page === "friends" && <Friends dm={dm} />}
           {page === "groups" && (
   <Groups notify={chatNotify} pomodoro={pomodoro} />
 )}
@@ -1182,6 +1185,7 @@ function App() {
             <span className="bottom-nav-icon">
               <Icon size={22} strokeWidth={2} aria-hidden="true" />
               {key === "groups" && chatNotify.total > 0 && <i className="bottom-nav-dot" />}
+              {key === "friends" && dm.unread && <i className="bottom-nav-dot" />}
             </span>
             <span className="bottom-nav-label">{label}</span>
           </button>

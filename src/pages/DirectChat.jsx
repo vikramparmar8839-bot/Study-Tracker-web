@@ -23,8 +23,17 @@ export const hasUnread = (messages, me, friendId) => {
 /** loads my messages and adds new incoming ones live */
 export function useDirectMessages(me) {
   const [messages, setMessages] = useState([]);
+  const [, setReadTick] = useState(0);
+
+  // redraw when a chat is read, so the dot disappears
+  useEffect(() => {
+    const onRead = () => setReadTick((n) => n + 1);
+    window.addEventListener('dm-read', onRead);
+    return () => window.removeEventListener('dm-read', onRead);
+  }, []);
 
   useEffect(() => {
+    if (!me) return undefined; // not logged in yet
     const add = (rows) => setMessages((old) => merge(old, rows));
     const channel = supabase
       .channel(`dm-${me}`)
@@ -44,7 +53,9 @@ export function useDirectMessages(me) {
     setMessages((old) => merge(old, [row]));
   };
 
-  return { messages, send };
+  const unread = messages.some((m) => m.receiver_id === me && hasUnread([m], me, m.sender_id));
+
+  return { messages, send, unread };
 }
 
 export default function DirectChat({ me, friend, messages, send, onClose }) {
@@ -88,7 +99,10 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
 
   useEffect(() => {
     list.current.scrollTop = list.current.scrollHeight; // scrolls the chat only, not the page
-    if (lastId) localStorage.setItem(readKey(me, friend.id), lastId);
+    if (lastId) {
+      localStorage.setItem(readKey(me, friend.id), lastId);
+      window.dispatchEvent(new Event('dm-read'));
+    }
   }, [lastId, me, friend.id]);
 
   // keep the newest message visible when the mascot pops up

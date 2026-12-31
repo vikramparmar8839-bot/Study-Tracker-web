@@ -4,7 +4,7 @@ import { listFriendships, sendFriendRequest, respondToRequest, removeFriendship 
 import { supabase } from '../lib/supabaseClient';
 import './social.css';
 import './friends.css';
-import DirectChat, { useDirectMessages, hasUnread } from './DirectChat';
+import DirectChat, { hasUnread } from './DirectChat';
 
 // photo if they have one, otherwise the first letter of their name
 function Person({ p, note }) {
@@ -20,13 +20,13 @@ function Person({ p, note }) {
   );
 }
 
-export default function Friends() {
+export default function Friends({ dm }) {
   const { user } = useAuth();
   const [data, setData] = useState({ friends: [], incoming: [], outgoing: [] });
   const [suggestions, setSuggestions] = useState([]);
   const [chatWith, setChatWith] = useState(null);
   const [confirmId, setConfirmId] = useState(null); // friendship waiting for a "yes, remove"
-  const { messages, send } = useDirectMessages(user.id);
+  const { messages, send } = dm; // loaded in App, so the tab can show a dot
   const [username, setUsername] = useState('');
   const [msg, setMsg] = useState({ type: '', text: '' });
 
