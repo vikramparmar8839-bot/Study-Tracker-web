@@ -40,9 +40,27 @@ export function useDirectMessages(me) {
     return () => window.removeEventListener('dm-read', onRead);
   }, []);
 
+  // lets a reconnect notice messages that were cleared while offline
+  const latest = useRef(messages);
+  latest.current = messages;
+
+  const drop = (ids) => setMessages((old) => old.filter((m) => !ids.includes(m.id)));
+
+  useEffect(() => {
+    const onCleared = (e) => drop(e.detail);
+    window.addEventListener('dm-cleared', onCleared);
+    return () => window.removeEventListener('dm-cleared', onCleared);
+  }, []);
+
   useEffect(() => {
     if (!me) return undefined; // not logged in yet
     const add = (rows) => setMessages((old) => merge(old, rows));
+    const resync = () => {
+      const before = new Set(latest.current.map((m) => m.id));
+      listDirectMessages()
+        .then((rows) => setMessages((old) => merge(old.filter((m) => !before.has(m.id)), rows)))
+        .catch(() => { });
+    };
     const channel = supabase
       .channel(`dm-${me}`)
       .on('postgres_changes',
@@ -51,9 +69,13 @@ export function useDirectMessages(me) {
           add([payload.new]);
           if (loadChatSound()) playChatPing(); // same sound and on/off setting as group chat
         })
+      // no filter: Supabase cannot filter delete events, and they carry only the id
+      .on('postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'direct_messages' },
+        (payload) => drop([payload.old.id]))
       .subscribe((status) => {
         // also runs after a reconnect, so missed messages are fetched
-        if (status === 'SUBSCRIBED') listDirectMessages().then(add).catch(() => { });
+        if (status === 'SUBSCRIBED') resync();
       });
     listDirectMessages().then(add).catch(() => { });
     return () => { supabase.removeChannel(channel); };
@@ -79,6 +101,8 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
   const panel = useRef(null);
   const [replyTo, setReplyTo] = useState(null);
   const swipe = useRef(null);
+  const [confirming, setConfirming] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const prefix = replyTo ? `[re:${replyTo.id}]\n` : '';
 
   function startReply(m) {
@@ -101,6 +125,25 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
     const done = swipe.current;
     swipe.current = null;
     if (done && e.type === 'pointerup' && done.dx >= SWIPE_REPLY) startReply(done.m);
+  }
+
+  // deletes the messages from the database, so they go for both people
+  async function clearChat() {
+    setClearing(true);
+    setError('');
+    const { data, error: failed } = await supabase
+      .from('direct_messages')
+      .delete()
+      .or(`and(sender_id.eq.${me},receiver_id.eq.${friend.id}),and(sender_id.eq.${friend.id},receiver_id.eq.${me})`)
+      .select('id');
+    // no rows deleted usually means the database has no delete policy
+    if (failed || !data.length) setError('Chat not cleared. Please try again.');
+    else {
+      window.dispatchEvent(new CustomEvent('dm-cleared', { detail: data.map((m) => m.id) }));
+      setReplyTo(null);
+    }
+    setConfirming(false);
+    setClearing(false);
   }
 
   const nameOf = (m) => (m.sender_id === me ? 'You' : friend.display_name || friend.username);
@@ -203,8 +246,19 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
             <strong>{friend.display_name}</strong>
             <small>Messages disappear after 24 hours</small>
           </span>
+          {chat.length > 0 && (
+            <button type="button" className="ghost dm-clear" onClick={() => setConfirming(true)}>Clear chat</button>
+          )}
           <button type="button" className="ghost dm-close" onClick={onClose} aria-label="Close chat">✕</button>
         </header>
+
+        {confirming && (
+          <div className="dm-confirm" role="alert">
+            <span>Delete all messages for both of you? This cannot be undone.</span>
+            <button type="button" className="ghost" onClick={() => setConfirming(false)}>Cancel</button>
+            <button type="button" className="dm-danger" disabled={clearing} onClick={clearChat}>Delete</button>
+          </div>
+        )}
 
         <div className="dm-list" ref={list} aria-live="polite">
           {chat.length === 0 && <p className="dm-empty">No messages yet. Say hello 👋</p>}

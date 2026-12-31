@@ -89,3 +89,10 @@
 .dm-replying { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .dm-replying .dm-quote { flex: 1; margin: 0; }
 .st-page .dm .dm-replying button { flex: none; margin: 0; }
+
+/* clear chat, for both people */
+.st-page .dm .dm-clear { flex: none; margin: 0; padding: 6px 10px; font-size: 13px; }
+.dm-confirm { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border-strong); }
+.dm-confirm > span { flex: 1; min-width: 180px; font-size: 13px; }
+.st-page .dm .dm-confirm button { margin: 0; padding-block: 6px; }
+.st-page .dm .dm-confirm .dm-danger { color: #fff; background: #b3243a; border-color: #b3243a; }
