@@ -303,13 +303,14 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
                 <b>Replying to {nameOf(replyTo)}</b>
                 <span>{parseBody(replyTo.body).text}</span>
               </span>
-              <button type="button" className="ghost" onClick={() => setReplyTo(null)} aria-label="Cancel reply">✕</button>
+              <button type="button" className="ghost" onMouseDown={(e) => e.preventDefault()} onClick={() => setReplyTo(null)} aria-label="Cancel reply">✕</button>
             </div>
           )}
           <form onSubmit={submit}>
             <input ref={input} value={text} maxLength={500 - prefix.length} placeholder="Write a message…" aria-label="Message"
               onChange={(e) => handleChange(e.target.value)} />
-            <button type="submit" disabled={busy}>Send</button>
+            {/* preventDefault keeps focus in the input, so the phone keyboard stays open */}
+            <button type="submit" disabled={busy} onMouseDown={(e) => e.preventDefault()}>Send</button>
           </form>
         </div>
       </aside>
