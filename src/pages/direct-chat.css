@@ -70,3 +70,22 @@
 .dm form { display: flex; gap: 8px; margin: 0; }
 .dm-peek-spacer { flex: none; height: 80px; } /* room for the mascot */
 .dm form input { flex: 1; min-width: 0; }
+
+/* reply: slide a message on phones, curved arrow on desktop */
+.dm-row { display: flex; flex: none; align-items: center; gap: 6px; }
+.dm-row.mine { flex-direction: row-reverse; }
+.dm-msg { min-width: 0; touch-action: pan-y; transition: transform 0.15s ease-out; }
+.st-page .dm .dm-reply { display: grid; place-items: center; flex: none; width: 30px; height: 30px; margin: 0; padding: 0; color: var(--muted); background: none; border: 0; border-radius: 50%; box-shadow: none; opacity: 0; cursor: pointer; }
+.st-page .dm .dm-row:hover .dm-reply,
+.st-page .dm .dm-reply:focus-visible { opacity: 1; }
+.st-page .dm .dm-reply:hover { color: var(--text); background: var(--surface-3); }
+@media (hover: none) {
+  .st-page .dm .dm-reply { display: none; }
+  .dm-msg { user-select: none; -webkit-user-select: none; }
+}
+.dm-quote { display: block; min-width: 0; margin-bottom: 4px; padding: 4px 8px; font-size: 12px; border-left: 3px solid rgb(var(--accent-rgb)); border-radius: 6px; background: rgba(var(--accent-rgb), 0.12); }
+.dm-quote b, .dm-quote span { display: block; }
+.dm-quote span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--muted); }
+.dm-replying { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.dm-replying .dm-quote { flex: 1; margin: 0; }
+.st-page .dm .dm-replying button { flex: none; margin: 0; }

@@ -12,6 +12,12 @@ const TYPING_MS = 2500; // "typing" stops this long after the last key
 const savedCharacter = () => {
   try { return localStorage.getItem('st-chat-character') || ''; } catch { return ''; } // set on the Settings page
 };
+// a reply is stored as "[re:<message id>]" on the first line, so the database needs no change
+const parseBody = (body) => {
+  const found = /^\[re:(\d+)\]\n/.exec(body);
+  return found ? { replyId: Number(found[1]), text: body.slice(found[0].length) } : { replyId: null, text: body };
+};
+const SWIPE_REPLY = 50; // px to slide a message before it counts as a reply
 const readKey = (me, friendId) => `studytrack-dm-read-${me}-${friendId}`;
 const merge = (a, b) =>
   [...new Map([...a, ...b].map((m) => [m.id, m])).values()].sort((x, y) => x.id - y.id);
@@ -71,6 +77,33 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
   const list = useRef(null);
   const input = useRef(null);
   const panel = useRef(null);
+  const [replyTo, setReplyTo] = useState(null);
+  const swipe = useRef(null);
+  const prefix = replyTo ? `[re:${replyTo.id}]\n` : '';
+
+  function startReply(m) {
+    setReplyTo(m);
+    input.current.focus({ preventScroll: true });
+  }
+
+  function swipeStart(e, m) {
+    if (e.pointerType === 'touch') swipe.current = { m, x: e.clientX, dx: 0 };
+  }
+
+  function swipeMove(e) {
+    if (!swipe.current) return;
+    swipe.current.dx = Math.max(0, Math.min(e.clientX - swipe.current.x, 80)); // slide right only
+    e.currentTarget.style.transform = `translateX(${swipe.current.dx}px)`;
+  }
+
+  function swipeEnd(e) {
+    e.currentTarget.style.transform = '';
+    const done = swipe.current;
+    swipe.current = null;
+    if (done && e.type === 'pointerup' && done.dx >= SWIPE_REPLY) startReply(done.m);
+  }
+
+  const nameOf = (m) => (m.sender_id === me ? 'You' : friend.display_name || friend.username);
 
   // mascot: one private room per pair of friends (both sides build the same id)
   const [typing, setTyping] = useState(false);
@@ -141,7 +174,8 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
     setBusy(true);
     setError('');
     try {
-      await send(friend.id, body);
+      await send(friend.id, prefix + body);
+      setReplyTo(null);
       setText('');
       setTyping(false);
     } catch {
@@ -155,7 +189,11 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
   return createPortal(
     <div className="st-page chat-portal">
       <aside ref={panel} className="dm" aria-label={`Chat with ${friend.display_name}`}
-        onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+        onKeyDown={(e) => {
+          if (e.key !== 'Escape') return;
+          if (replyTo) setReplyTo(null); // first Escape cancels the reply
+          else onClose();
+        }}>
         <header>
           <button type="button" className="ghost dm-back" onClick={onClose} aria-label="Back to friends">←</button>
           <span className="dm-avatar" aria-hidden="true">
@@ -170,12 +208,32 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
 
         <div className="dm-list" ref={list} aria-live="polite">
           {chat.length === 0 && <p className="dm-empty">No messages yet. Say hello 👋</p>}
-          {chat.map((m) => (
-            <div key={m.id} className={`dm-msg ${m.sender_id === me ? 'mine' : ''}`}>
-              {m.body}
-              <small>{new Date(m.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</small>
-            </div>
-          ))}
+          {chat.map((m) => {
+            const { replyId, text: words } = parseBody(m.body);
+            const original = replyId && chat.find((c) => c.id === replyId);
+            const mine = m.sender_id === me ? 'mine' : '';
+            return (
+              <div key={m.id} className={`dm-row ${mine}`}>
+                <div className={`dm-msg ${mine}`}
+                  onPointerDown={(e) => swipeStart(e, m)} onPointerMove={swipeMove}
+                  onPointerUp={swipeEnd} onPointerCancel={swipeEnd}>
+                  {replyId && (
+                    <span className="dm-quote">
+                      {original ? <><b>{nameOf(original)}</b><span>{parseBody(original.body).text}</span></> : <span>Message expired</span>}
+                    </span>
+                  )}
+                  {words}
+                  <small>{new Date(m.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</small>
+                </div>
+                <button type="button" className="dm-reply" onClick={() => startReply(m)} aria-label="Reply" title="Reply">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M9 17l-5-5 5-5" />
+                    <path d="M4 12h11a5 5 0 0 1 5 5v2" />
+                  </svg>
+                </button>
+              </div>
+            );
+          })}
           {friendHere && <div className="dm-peek-spacer" aria-hidden="true" />}
         </div>
 
@@ -185,8 +243,17 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
           <div style={{ position: 'relative', height: 0 }}>
             <ChatMascot people={peek} left={16} />
           </div>
+          {replyTo && (
+            <div className="dm-replying">
+              <span className="dm-quote">
+                <b>Replying to {nameOf(replyTo)}</b>
+                <span>{parseBody(replyTo.body).text}</span>
+              </span>
+              <button type="button" className="ghost" onClick={() => setReplyTo(null)} aria-label="Cancel reply">✕</button>
+            </div>
+          )}
           <form onSubmit={submit}>
-            <input ref={input} value={text} maxLength={500} placeholder="Write a message…" aria-label="Message"
+            <input ref={input} value={text} maxLength={500 - prefix.length} placeholder="Write a message…" aria-label="Message"
               onChange={(e) => handleChange(e.target.value)} />
             <button type="submit" disabled={busy}>Send</button>
           </form>
