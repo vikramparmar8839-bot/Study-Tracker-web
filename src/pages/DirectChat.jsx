@@ -210,6 +210,17 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
     };
   }, []);
 
+  // give the open chat its own history entry, so the phone's back button closes only the chat
+  const closeChat = useRef(onClose);
+  closeChat.current = onClose;
+  useEffect(() => {
+    if (!window.history.state?.dmChat) window.history.pushState({ ...window.history.state, dmChat: true }, '');
+    const onBack = () => closeChat.current();
+    window.addEventListener('popstate', onBack);
+    return () => window.removeEventListener('popstate', onBack);
+  }, []);
+  const goBack = () => window.history.back(); // the listener above then closes the chat
+
   async function submit(e) {
     e.preventDefault();
     const body = text.trim();
@@ -235,10 +246,10 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
         onKeyDown={(e) => {
           if (e.key !== 'Escape') return;
           if (replyTo) setReplyTo(null); // first Escape cancels the reply
-          else onClose();
+          else goBack();
         }}>
         <header>
-          <button type="button" className="ghost dm-back" onClick={onClose} aria-label="Back to friends">←</button>
+          <button type="button" className="ghost dm-back" onClick={goBack} aria-label="Back to friends">←</button>
           <span className="dm-avatar" aria-hidden="true">
             {friend.avatar_url ? <img src={friend.avatar_url} alt="" /> : (friend.display_name || friend.username || '?').charAt(0).toUpperCase()}
           </span>
@@ -249,7 +260,7 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
           {chat.length > 0 && (
             <button type="button" className="ghost dm-clear" onClick={() => setConfirming(true)}>Clear chat</button>
           )}
-          <button type="button" className="ghost dm-close" onClick={onClose} aria-label="Close chat">✕</button>
+          <button type="button" className="ghost dm-close" onClick={goBack} aria-label="Close chat">✕</button>
         </header>
 
         {confirming && (
