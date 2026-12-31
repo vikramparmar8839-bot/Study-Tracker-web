@@ -260,3 +260,16 @@ export const countUnreadMessages = (groupId, sinceIso, myId) =>
       if (error) throw new Error(error.message);
       return count ?? 0;
     });
+
+/* ---------------- weekly recap ---------------- */
+
+export async function getWeeklyRecap() {
+  const rows = await supabase.rpc('weekly_recap', { p_tz: TZ }).then(unwrap);
+  const r = rows?.[0] ?? {};
+  return {
+    totalSec: Number(r.total_sec ?? 0),
+    prevSec: Number(r.prev_sec ?? 0),
+    daySec: r.day_sec ?? {},
+    subjectSec: r.subject_sec ?? {},
+  };
+}

@@ -3,6 +3,7 @@ import PomodoroTimer from "../PomodoroTimer";
 import TodoCard from "../components/TodoCard";
 import DashboardGroupCard from "./DashboardGroupCard";
 import { formatStudyTime } from "../utils";
+import WeeklyRecap from "../components/WeeklyRecap";
 
 export default function Dashboard({
   chatNotify,
@@ -49,6 +50,9 @@ export default function Dashboard({
           {settings.studentName ? `, ${settings.studentName}` : ""} 👋
         </h2>
         <p>Stay consistent. Small sessions add up.</p>
+         <WeeklyRecap
+         goalMinutes={goal}
+         timerRunning={Boolean(pomodoro.isRunning || pomodoro.running)} />
       </div>
 
       <div className="stats-grid">
