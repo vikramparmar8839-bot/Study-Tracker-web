@@ -31,3 +31,15 @@
   .dashboard-welcome) { border-radius: var(--radius-lg) !important; }
 :root[data-studytrack-look="minimal"] button { border-radius: var(--radius-md); box-shadow: none !important; }
 :root[data-studytrack-look="minimal"] .primary-button { background: var(--accent) !important; }
+:root[data-studytrack-accent="emerald"]:not([data-studytrack-theme="light"]) {
+  --accent: #2cbb5d;
+  --accent-rgb: 44, 187, 93;
+  --accent-strong: #26a351;
+  --accent-strong-rgb: 38, 163, 81;
+  --accent-text: #2cbb5d;
+  --accent-hover: #26a351;
+  --accent-light: #4cc978;
+  --accent-grad-a: #2cbb5d;
+  --accent-grad-b: #2cbb5d;
+  --green: #2cbb5d;
+}
