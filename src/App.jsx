@@ -967,7 +967,7 @@ function App() {
               {key === "groups" && chatNotify.total > 0 && (
                 <span className="nav-badge">{chatNotify.total > 9 ? "9+" : chatNotify.total}</span>
               )}
-              {key === "friends" && dm.unread && <i className="dm-nav-dot" />}
+              {key === "friends" && dm.unread > 0 && <i className="dm-badge">{dm.unread > 9 ? "9+" : dm.unread}</i>}
             </button>
           ))}
         </nav>
@@ -1185,7 +1185,7 @@ function App() {
             <span className="bottom-nav-icon">
               <Icon size={22} strokeWidth={2} aria-hidden="true" />
               {key === "groups" && chatNotify.total > 0 && <i className="bottom-nav-dot" />}
-              {key === "friends" && dm.unread && <i className="bottom-nav-dot" />}
+              {key === "friends" && dm.unread > 0 && <i className="dm-badge">{dm.unread > 9 ? "9+" : dm.unread}</i>}
             </span>
             <span className="bottom-nav-label">{label}</span>
           </button>

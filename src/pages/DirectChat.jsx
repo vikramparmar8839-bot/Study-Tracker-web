@@ -3,6 +3,7 @@ import { listDirectMessages, sendDirectMessage } from '../lib/api';
 import { supabase } from '../lib/supabaseClient';
 import useChatPresence from '../hooks/useChatPresence';
 import ChatMascot from './ChatMascot';
+import { loadChatSound, playChatPing } from '../hooks/chatSound';
 import './direct-chat.css';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -39,12 +40,15 @@ export function useDirectMessages(me) {
       .channel(`dm-${me}`)
       .on('postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'direct_messages', filter: `receiver_id=eq.${me}` },
-        (payload) => add([payload.new]))
+        (payload) => {
+          add([payload.new]);
+          if (loadChatSound()) playChatPing(); // same sound and on/off setting as group chat
+        })
       .subscribe((status) => {
         // also runs after a reconnect, so missed messages are fetched
-        if (status === 'SUBSCRIBED') listDirectMessages().then(add).catch(() => {});
+        if (status === 'SUBSCRIBED') listDirectMessages().then(add).catch(() => { });
       });
-    listDirectMessages().then(add).catch(() => {});
+    listDirectMessages().then(add).catch(() => { });
     return () => { supabase.removeChannel(channel); };
   }, [me]);
 
@@ -53,7 +57,7 @@ export function useDirectMessages(me) {
     setMessages((old) => merge(old, [row]));
   };
 
-  const unread = messages.some((m) => m.receiver_id === me && hasUnread([m], me, m.sender_id));
+  const unread = messages.filter((m) => m.receiver_id === me && hasUnread([m], me, m.sender_id)).length;
 
   return { messages, send, unread };
 }
