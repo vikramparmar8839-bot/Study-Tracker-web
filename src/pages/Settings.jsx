@@ -158,6 +158,17 @@ export default function Settings({
           </div>
 
           <label>
+            Style
+            <select
+              value={settings.look || "classic"}
+              onChange={(e) => updateSetting("look", e.target.value)}
+            >
+              <option value="classic">Classic</option>
+              <option value="minimal">Minimal</option>
+            </select>
+          </label>
+
+          <label>
             Theme
             <select
               value={settings.theme}
@@ -168,6 +179,7 @@ export default function Settings({
             </select>
           </label>
 
+          {settings.look !== "minimal" && (
           <div className="glass-toggle-row">
             <div className="glass-toggle-text">
               <strong>Liquid glass</strong>
@@ -191,6 +203,7 @@ export default function Settings({
               </span>
             </button>
           </div>
+          )}
 
           <div style={{ marginTop: "18px" }}>
             <span>Accent color</span>

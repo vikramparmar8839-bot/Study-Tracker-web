@@ -3,6 +3,7 @@ import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import { usePomodoro, POMODORO_STORAGE_KEY } from "./PomodoroTimer";
 import "./index.css";
 import "./mobile-layout.css";
+import "./minimal.css";
 import { useAuth } from "./context/AuthContext";
 import Leaderboard from "./pages/Leaderboard";
 import Friends from "./pages/Friends";
@@ -53,7 +54,9 @@ try {
   const savedSettings = JSON.parse(
     localStorage.getItem("studytrack-settings") || "{}"
   );
-  applyLiquidGlass(savedSettings.liquidGlass !== false);
+  const look = savedSettings.look === "minimal" ? "minimal" : "classic";
+  document.documentElement.dataset.studytrackLook = look;
+  applyLiquidGlass(look !== "minimal" && savedSettings.liquidGlass !== false);
 } catch {
   applyLiquidGlass(true);
 }
@@ -198,7 +201,9 @@ function App() {
   useEffect(() => {
     localStorage.setItem("studytrack-settings", JSON.stringify(settings));
     document.documentElement.dataset.studytrackTheme = settings.theme;
-    applyLiquidGlass(settings.liquidGlass !== false);
+    const look = settings.look === "minimal" ? "minimal" : "classic";
+    document.documentElement.dataset.studytrackLook = look;
+    applyLiquidGlass(look !== "minimal" && settings.liquidGlass !== false);
     document.documentElement.dataset.studytrackAccent = ACCENT_OPTIONS.some(
       (option) => option.id === settings.accent
     )

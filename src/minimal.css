@@ -1,0 +1,33 @@
+/* Minimal style: flat, solid, thin borders. Does nothing while Classic is selected. */
+:root[data-studytrack-look="minimal"] {
+  --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px; --radius-btn: 8px;
+  --shadow: none;
+}
+:root[data-studytrack-look="minimal"]:not([data-studytrack-theme="light"]) {
+  --bg: #1a1a1a; --input-bg: #333333; --surface: #262626; --surface-2: #2f2f2f; --surface-3: #383838;
+  --border: #353535; --border-strong: #454545; --border-hover: #5a5a5a; --hover-bg: #333333;
+  --text: #eff1f6; --muted: #a3a3a3; --faint: #777777; --green: #2cbb5d;
+}
+:root[data-studytrack-look="minimal"][data-studytrack-theme="light"] {
+  --bg: #f7f8fa; --input-bg: #ffffff; --surface: #ffffff; --surface-2: #f2f3f4; --surface-3: #e9eaec;
+  --border: #e5e5e5; --border-strong: #d4d4d4;
+}
+:root[data-studytrack-look="minimal"] body,
+:root[data-studytrack-look="minimal"] body::before,
+:root[data-studytrack-look="minimal"] body::after { background: var(--bg) !important; }
+:root[data-studytrack-look="minimal"] body::before,
+:root[data-studytrack-look="minimal"] body::after { background: none !important; }
+
+:root[data-studytrack-look="minimal"] :is(.panel, .stat-card, .productivity-mini-card, .focus-card,
+  .dashboard-welcome, .attendance-card, .add-form, .syllabus-upload, .syllabus-progress-card,
+  .syllabus-overall-card, .syllabus-subject-card, .unit-card, .sidebar, .bottom-nav, .recap-dialog) {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+:root[data-studytrack-look="minimal"] :is(.panel, .stat-card, .productivity-mini-card, .focus-card,
+  .dashboard-welcome) { border-radius: var(--radius-lg) !important; }
+:root[data-studytrack-look="minimal"] button { border-radius: var(--radius-md); box-shadow: none !important; }
+:root[data-studytrack-look="minimal"] .primary-button { background: var(--accent) !important; }
