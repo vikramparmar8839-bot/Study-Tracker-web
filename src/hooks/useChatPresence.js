@@ -5,11 +5,12 @@ import { supabase } from '../lib/supabaseClient';
    Uses a Supabase Realtime presence channel: while <GroupChat> is mounted (and the browser tab
    is visible) this person is "in the chat". Closing the chat, switching page, closing the tab or
    losing connection removes them automatically.
-   Returns [{ key: userId, name, character }] for the OTHER people who are in the chat. */
+   Returns [{ key: userId, name, character, typing }] for the OTHER people who are in the chat.
+   `typing` is optional (the private chat uses it). `groupId` can be any room id. */
 const CHANNEL = 'st-group-chat-presence';
 const NOBODY = [];
 
-export default function useChatPresence(userId, name, character = '', groupId) {
+export default function useChatPresence(userId, name, character = '', groupId, typing = false) {
   // remember which group the list belongs to, so one group's people never show in another
   const [room, setRoom] = useState({ groupId: null, people: NOBODY });
   const channelRef = useRef(null);
@@ -18,6 +19,8 @@ export default function useChatPresence(userId, name, character = '', groupId) {
   nameRef.current = name;
   const characterRef = useRef(character);
   characterRef.current = character;
+  const typingRef = useRef(typing);
+  typingRef.current = typing;
 
   useEffect(() => {
     if (!userId || !groupId) return undefined;
@@ -26,7 +29,7 @@ export default function useChatPresence(userId, name, character = '', groupId) {
     channelRef.current = channel;
 
     const join = () => channel.track({
-      name: nameRef.current, character: characterRef.current, at: Date.now(),
+      name: nameRef.current, character: characterRef.current, typing: typingRef.current, at: Date.now(),
     });
 
     channel
@@ -40,6 +43,7 @@ export default function useChatPresence(userId, name, character = '', groupId) {
               key,
               name: metas?.[0]?.name || 'Someone',
               character: metas?.[0]?.character || '',
+              typing: !!metas?.some((m) => m.typing),
             })),
         });
       })
@@ -66,12 +70,12 @@ export default function useChatPresence(userId, name, character = '', groupId) {
     };
   }, [userId, groupId]);
 
-  // my display name (or chosen character) can change: refresh what others see
+  // my name, chosen character or typing state can change: refresh what others see
   useEffect(() => {
     if (readyRef.current && channelRef.current && !document.hidden) {
-      channelRef.current.track({ name, character, at: Date.now() });
+      channelRef.current.track({ name, character, typing, at: Date.now() });
     }
-  }, [name, character]);
+  }, [name, character, typing]);
 
   return room.groupId === groupId ? room.people : NOBODY;
 }

@@ -273,3 +273,16 @@ export async function getWeeklyRecap() {
     subjectSec: r.subject_sec ?? {},
   };
 }
+
+/* ---------------- private chat ---------------- */
+
+const DM_COLS = 'id, sender_id, receiver_id, body, created_at';
+
+/** my private messages from the last 24 hours (the database hides older ones) */
+export const listDirectMessages = () =>
+  supabase.from('direct_messages').select(DM_COLS)
+    .order('id', { ascending: false }).limit(500).then(unwrap);
+
+export const sendDirectMessage = (receiverId, body) =>
+  supabase.from('direct_messages').insert({ receiver_id: receiverId, body })
+    .select(DM_COLS).single().then(unwrap);
