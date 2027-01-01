@@ -20,7 +20,7 @@ self.addEventListener('push', (event) => {
       await self.registration.showNotification(data.title || 'StudyTrack', {
         body: data.body || '',
         icon: '/icon-192.png',
-        badge: '/icon-192.png',
+        badge:'/badge-flame-swift.png',
         tag: 'studytrack-nudge',
         data: { url: data.url || '/' },
       });
