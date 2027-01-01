@@ -21,7 +21,10 @@ self.addEventListener('push', (event) => {
         body: data.body || '',
         icon: '/icon-192.png',
         badge:'/badge-flame-swift.png',
-        tag: 'studytrack-nudge',
+        // DMs send their own tag (one notification per friend); nudges keep the old one
+        tag: data.tag || 'studytrack-nudge',
+        renotify: true, // sound and banner again when a newer message replaces the old one
+        vibrate: [200, 100, 200],
         data: { url: data.url || '/' },
       });
     })()

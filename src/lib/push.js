@@ -146,10 +146,10 @@ export async function unlinkPush() {
   if (sub) await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
 }
 
-// Call next to the live nudge. The server builds the title from the sender's profile.
-export async function sendPush(toUserId, { message = '', groupName = '' } = {}) {
+// Call next to the live nudge, or after a DM is sent (type: 'dm'). The server builds the title from the sender's profile.
+export async function sendPush(toUserId, { message = '', groupName = '', type = 'nudge' } = {}) {
   try {
-    const body = { to_user_id: toUserId, message, group_name: groupName };
+    const body = { to_user_id: toUserId, message, group_name: groupName, type };
 
     // getSession() refreshes an expired access token first, so an idle tab doesn't send a dead one.
     await supabase.auth.getSession().catch(() => {});

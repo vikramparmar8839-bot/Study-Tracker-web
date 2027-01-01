@@ -26,7 +26,8 @@ const json = (req: Request, body: unknown, status = 200) =>
 
 // Server-side rate limit: one push per sender -> recipient pair every PAIR_GAP_MS.
 // Kept in memory, so it resets when the function restarts. Good enough to stop casual spam.
-const PAIR_GAP_MS = 10 * 1000;
+const PAIR_GAP_MS = 10 * 1000; // nudges
+const DM_GAP_MS = 1000; // chat messages come quickly, so a much shorter gap
 const lastSent = new Map<string, number>();
 
 Deno.serve(async (req) => {
@@ -48,14 +49,15 @@ Deno.serve(async (req) => {
     if (typeof to_user_id !== 'string' || !to_user_id || to_user_id === sender.id) {
       return json(req, { error: 'bad recipient' }, 400);
     }
+    const isDm = body?.type === 'dm';
     const message = String(body?.message ?? '').trim().slice(0, 80);
     const group_name = String(body?.group_name ?? '').trim().slice(0, 40);
 
     // Rate limit (per sender + recipient).
-    const key = `${sender.id}:${to_user_id}`;
+    const key = `${isDm ? 'dm' : 'nudge'}:${sender.id}:${to_user_id}`;
     const now = Date.now();
-    if (now - (lastSent.get(key) ?? 0) < PAIR_GAP_MS) {
-      return json(req, { error: 'too many nudges, slow down' }, 429);
+    if (now - (lastSent.get(key) ?? 0) < (isDm ? DM_GAP_MS : PAIR_GAP_MS)) {
+      return json(req, { error: 'too many notifications, slow down' }, 429);
     }
     lastSent.set(key, now);
     if (lastSent.size > 5000) {
@@ -64,7 +66,7 @@ Deno.serve(async (req) => {
 
     const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
-    // Only allow nudging someone you share a group with, or an accepted friend.
+    // DMs: accepted friends only. Nudges: friends or people in a shared group.
     let allowed = false;
 
     const { data: mine } = await admin
@@ -72,7 +74,7 @@ Deno.serve(async (req) => {
       .select('group_id')
       .eq('user_id', sender.id);
     const myGroupIds = (mine ?? []).map((r) => r.group_id);
-    if (myGroupIds.length > 0) {
+    if (!isDm && myGroupIds.length > 0) {
       const { data: shared } = await admin
         .from('group_members')
         .select('group_id')
@@ -95,7 +97,7 @@ Deno.serve(async (req) => {
       allowed = (friend?.length ?? 0) > 0;
     }
 
-    if (!allowed) return json(req, { error: 'not allowed to nudge this user' }, 403);
+    if (!allowed) return json(req, { error: 'not allowed to notify this user' }, 403);
 
     const { data: prof } = await admin
       .from('profiles')
@@ -105,8 +107,10 @@ Deno.serve(async (req) => {
     const name = prof?.display_name || prof?.username || 'A friend';
 
     const payload = JSON.stringify({
-      title: `👋 ${name} nudged you`,
-      body: message ? `“${message}”` : group_name ? `Time to study! (${group_name})` : 'Time to study!',
+      title: isDm ? `💬 ${name}` : `👋 ${name} nudged you`,
+      body: isDm
+        ? message || 'Sent you a message'
+        : message ? `“${message}”` : group_name ? `Time to study! (${group_name})` : 'Time to study!',
       url: '/',
     });
 

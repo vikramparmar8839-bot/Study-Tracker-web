@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { listDirectMessages, sendDirectMessage } from '../lib/api';
 import { supabase } from '../lib/supabaseClient';
+import { sendPush } from '../lib/push';
 import useChatPresence from '../hooks/useChatPresence';
 import ChatMascot from './ChatMascot';
 import { loadChatSound, playChatPing } from '../hooks/chatSound';
@@ -229,6 +230,7 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
     setError('');
     try {
       await send(friend.id, prefix + body);
+      sendPush(friend.id, { message: body, type: 'dm' }); // no await, so Send stays fast
       setReplyTo(null);
       setText('');
       setTyping(false);
