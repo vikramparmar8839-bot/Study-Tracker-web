@@ -107,6 +107,8 @@ Deno.serve(async (req) => {
     const name = prof?.display_name || prof?.username || 'A friend';
 
     const payload = JSON.stringify({
+      // One notification slot per friend for DMs, so they don't replace nudges (sw.js reads this).
+      tag: isDm ? `dm-${sender.id}` : 'studytrack-nudge',
       title: isDm ? `💬 ${name}` : `👋 ${name} nudged you`,
       body: isDm
         ? message || 'Sent you a message'
