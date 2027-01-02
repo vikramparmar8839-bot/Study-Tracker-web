@@ -263,7 +263,11 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
           else goBack();
         }}>
         <header>
-          <button type="button" className="ghost dm-back" onClick={goBack} aria-label="Back to friends">←</button>
+          <button type="button" className="ghost dm-back" onClick={goBack} aria-label="Back to friends">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+              <path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z" />
+            </svg>
+          </button>
           <span className="dm-avatar" aria-hidden="true">
             {friend.avatar_url ? <img src={friend.avatar_url} alt="" /> : (friend.display_name || friend.username || '?').charAt(0).toUpperCase()}
           </span>
@@ -335,7 +339,11 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
             <input ref={input} value={text} maxLength={500 - prefix.length} placeholder="Write a message…" aria-label="Message"
               onChange={(e) => handleChange(e.target.value)} />
             {/* preventDefault keeps focus in the input, so the phone keyboard stays open */}
-            <button type="submit" disabled={busy} onMouseDown={(e) => e.preventDefault()}>Send</button>
+            <button type="submit" className="dm-send" disabled={busy} onMouseDown={(e) => e.preventDefault()} aria-label="Send">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+                <path d="M2 21l21-9L2 3v7l15 2-15 2z" />
+              </svg>
+            </button>
           </form>
         </div>
       </aside>

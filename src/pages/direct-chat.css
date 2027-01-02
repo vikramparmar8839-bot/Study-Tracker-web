@@ -110,3 +110,16 @@
 .st-page .dm .dm-msg { box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2); }
 .st-page .dm .dm-msg.mine { background: color-mix(in srgb, rgb(var(--accent-rgb)) 28%, var(--bg, var(--surface))); }
 .dm-empty { padding: 4px 12px; border-radius: 8px; background: var(--surface-3); }
+
+/* back arrow: plain icon, round highlight, close to the avatar */
+.st-page .dm header .dm-back { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin: 0 -6px 0 -8px; padding: 0; color: var(--text); background: none; border: 0; border-radius: 50%; box-shadow: none; cursor: pointer; }
+.st-page .dm header .dm-back:hover { background: var(--surface-3); }
+
+/* message box: rounded pill with a round green send button */
+.st-page .dm form { align-items: center; }
+.st-page .dm form input { height: 48px; margin: 0; padding: 0 20px; border: 0; border-radius: 999px; outline: none; box-shadow: none; background: var(--surface-3); caret-color: #21c063; }
+.st-page .dm form .dm-send { display: grid; place-items: center; flex: none; width: 48px; height: 48px; margin: 0; padding: 0; color: #0b141a; background: #21c063; border: 0; border-radius: 50%; box-shadow: none; cursor: pointer; }
+.st-page .dm form .dm-send svg { margin-left: 3px; } /* looks centred */
+.st-page .dm form .dm-send:disabled { opacity: 0.6; }
+.st-page .dm header .dm-back:focus-visible,
+.st-page .dm form .dm-send:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
