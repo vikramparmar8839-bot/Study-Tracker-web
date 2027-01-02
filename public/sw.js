@@ -3,6 +3,15 @@
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
+// Ask a window which friend's chat it has open. No answer means none.
+const openChat = (client) =>
+  new Promise((resolve) => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = (e) => resolve(e.data);
+    setTimeout(() => resolve(null), 500);
+    client.postMessage({ type: 'which-chat' }, [port2]);
+  });
+
 self.addEventListener('push', (event) => {
   let data = {};
   try {
@@ -13,9 +22,16 @@ self.addEventListener('push', (event) => {
 
   event.waitUntil(
     (async () => {
-      // If the app is open and visible, the in-app chime + toast already covers it.
+      // Stay quiet only if the person can already see it inside the app.
       const windows = await clients.matchAll({ type: 'window', includeUncontrolled: true });
-      if (windows.some((c) => c.visibilityState === 'visible')) return;
+      const visible = windows.filter((c) => c.visibilityState === 'visible');
+      const openChats = (await Promise.all(visible.map(openChat))).filter(Boolean);
+      const tag = data.tag || '';
+      if (tag.startsWith('dm-')) {
+        if (openChats.includes(tag.slice(3))) return; // that sender's chat is on screen
+      } else if (visible.length && !openChats.length) {
+        return; // nudge: the in-app toast shows it (an open chat would cover the toast)
+      }
 
       await self.registration.showNotification(data.title || 'StudyTrack', {
         body: data.body || '',

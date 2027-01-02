@@ -168,6 +168,18 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
     typingTimer.current = setTimeout(() => setTyping(false), TYPING_MS);
   }
 
+  // tell the service worker which chat is on screen, so it only silences this friend
+  useEffect(() => {
+    const worker = navigator.serviceWorker;
+    if (!worker) return undefined;
+    const answer = (e) => {
+      if (e.data?.type === 'which-chat') e.ports[0]?.postMessage(friend.id);
+    };
+    worker.addEventListener('message', answer);
+    worker.startMessages();
+    return () => worker.removeEventListener('message', answer);
+  }, [friend.id]);
+
   const chat = messages.filter(
     (m) => (m.sender_id === friend.id || m.receiver_id === friend.id) &&
       now - new Date(m.created_at).getTime() < DAY
