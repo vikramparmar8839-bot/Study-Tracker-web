@@ -85,7 +85,7 @@
 }
 .dm-quote { display: block; min-width: 0; margin-bottom: 4px; padding: 4px 8px; font-size: 12px; border-left: 3px solid rgb(var(--accent-rgb)); border-radius: 6px; background: rgba(var(--accent-rgb), 0.12); }
 .dm-quote b, .dm-quote span { display: block; }
-.dm-quote span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--muted); }
+.dm-quote span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: var(--muted); }
 .dm-replying { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .dm-replying .dm-quote { flex: 1; margin: 0; }
 .st-page .dm .dm-replying button { flex: none; margin: 0; }
@@ -123,3 +123,19 @@
 .st-page .dm form .dm-send:disabled { opacity: 0.6; }
 .st-page .dm header .dm-back:focus-visible,
 .st-page .dm form .dm-send:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* time sits at the bottom right, beside the last line when there is room */
+.st-page .dm .dm-msg { position: relative; display: flow-root; padding: 6px 10px; border-radius: 10px; }
+.st-page .dm .dm-msg small { float: right; margin: 8px 0 -2px 10px; line-height: 1; }
+
+/* grouped bubbles: small gap inside a group, tail on the first one */
+.st-page .dm .dm-list { gap: 2px; }
+.dm-row.first:not(:first-child) { margin-top: 8px; }
+.st-page .dm .dm-row.first .dm-msg { border-top-left-radius: 0; }
+.st-page .dm .dm-row.first.mine .dm-msg { border-top-left-radius: 10px; border-top-right-radius: 0; }
+.dm-row.first .dm-msg::before { content: ""; position: absolute; top: 0; right: 100%; width: 8px; height: 10px; background: inherit; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.dm-row.first.mine .dm-msg::before { right: auto; left: 100%; clip-path: polygon(0 0, 100% 0, 0 100%); }
+
+/* go to newest message */
+.st-page .dm .dm-down { position: absolute; right: 4px; bottom: 16px; display: grid; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0; font-size: 20px; color: var(--text); background: var(--surface-3); border: 0; border-radius: 50%; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); cursor: pointer; }
+

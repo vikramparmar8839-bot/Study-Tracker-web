@@ -158,6 +158,7 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
     .filter((p) => p.key === friend.id)
     .map((p) => ({ ...p, name: friend.display_name || friend.username }));
   const friendHere = peek.length > 0;
+  const status = peek[0]?.typing ? 'typing…' : friendHere ? 'in this chat' : 'Messages disappear after 24 hours';
 
   useEffect(() => () => clearTimeout(typingTimer.current), []);
 
@@ -185,6 +186,17 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
       now - new Date(m.created_at).getTime() < DAY
   );
   const lastId = chat.at(-1)?.id;
+  const lastMine = chat.at(-1)?.sender_id === me;
+
+  // follow new messages only if I'm already at the bottom
+  const atBottom = useRef(true);
+  const [showDown, setShowDown] = useState(false);
+  const toBottom = () => { list.current.scrollTop = list.current.scrollHeight; };
+  function handleScroll() {
+    const el = list.current;
+    atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    setShowDown(!atBottom.current);
+  }
 
   useEffect(() => {
     input.current.focus({ preventScroll: true });
@@ -193,7 +205,7 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
   }, []);
 
   useEffect(() => {
-    list.current.scrollTop = list.current.scrollHeight; // scrolls the chat only, not the page
+    if (atBottom.current || lastMine) toBottom(); // scrolls the chat only, not the page
     if (lastId) {
       localStorage.setItem(readKey(me, friend.id), lastId);
       window.dispatchEvent(new Event('dm-read'));
@@ -202,7 +214,7 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
 
   // keep the newest message visible when the mascot pops up
   useEffect(() => {
-    list.current.scrollTop = list.current.scrollHeight;
+    if (atBottom.current) toBottom();
   }, [friendHere]);
 
   // the phone keyboard covers the page, so fit the chat into the part still visible
@@ -212,7 +224,7 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
     const fit = () => {
       panel.current.style.height = `${view.height}px`;
       panel.current.style.top = `${view.offsetTop}px`;
-      list.current.scrollTop = list.current.scrollHeight;
+      if (atBottom.current) toBottom();
     };
     fit();
     view.addEventListener('resize', fit);
@@ -273,7 +285,7 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
           </span>
           <span className="dm-who">
             <strong>{friend.display_name}</strong>
-            <small>Messages disappear after 24 hours</small>
+            <small>{status}</small>
           </span>
           {chat.length > 0 && (
             <button type="button" className="ghost dm-clear" onClick={() => setConfirming(true)}>Clear chat</button>
@@ -289,14 +301,15 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
           </div>
         )}
 
-        <div className="dm-list" ref={list} aria-live="polite">
+        <div className="dm-list" ref={list} onScroll={handleScroll} aria-live="polite">
           {chat.length === 0 && <p className="dm-empty">No messages yet. Say hello 👋</p>}
-          {chat.map((m) => {
+          {chat.map((m, i) => {
             const { replyId, text: words } = parseBody(m.body);
             const original = replyId && chat.find((c) => c.id === replyId);
             const mine = m.sender_id === me ? 'mine' : '';
+            const first = chat[i - 1]?.sender_id !== m.sender_id ? 'first' : ''; // starts a group
             return (
-              <div key={m.id} className={`dm-row ${mine}`}>
+              <div key={m.id} className={`dm-row ${mine} ${first}`}>
                 <div className={`dm-msg ${mine}`}
                   onPointerDown={(e) => swipeStart(e, m)} onPointerMove={swipeMove}
                   onPointerUp={swipeEnd} onPointerCancel={swipeEnd}>
@@ -325,6 +338,9 @@ export default function DirectChat({ me, friend, messages, send, onClose }) {
           {/* zero-height anchor: the mascot sits on the top edge of the message box */}
           <div style={{ position: 'relative', height: 0 }}>
             <ChatMascot people={peek} left={16} />
+            {showDown && chat.length > 0 && (
+              <button type="button" className="dm-down" onMouseDown={(e) => e.preventDefault()} onClick={toBottom} aria-label="Go to newest message">↓</button>
+            )}
           </div>
           {replyTo && (
             <div className="dm-replying">
